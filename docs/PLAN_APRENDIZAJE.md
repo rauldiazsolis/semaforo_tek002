@@ -20,7 +20,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 2:** Capa Intermedia (HAL) y Loop de 3 Etapas
 - [x] **Sesión 3:** Tests de Integración con `HardwareMock`
 - [x] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
-- [ ] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
+- [x] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
 
 ---
 
@@ -70,8 +70,8 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 5: Hardware Real y Reglas de Trabajo para la IA
 **Objetivo:** Validar en placa física y documentar las reglas del workspace para futuras sesiones y proyectos.
 
-- [ ] Subir firmware al ESP32 real (`pio run -t upload`) y validar funcionamiento
-- [ ] Crear reglas de trabajo para la IA en el workspace (arquitectura HAL, pirámide de tests, flujo Git)
-- [ ] Validar las reglas con un cambio pequeño guiado por la IA
-- [ ] Hacer commit: `docs: add workspace AI rules for embedded architecture and testing`
+- [x] Subir firmware al ESP32 real (`pio run -t upload`) y validar funcionamiento
+- [x] Crear reglas de trabajo para la IA en el workspace (arquitectura HAL, pirámide de tests, flujo Git)
+- [x] Validar las reglas con la revisión de consistencia del repositorio
+- [x] Hacer commit: `docs: add workspace AI rules for embedded architecture and testing`
 
