@@ -14,66 +14,66 @@
       "type": "wokwi-led",
       "id": "led_rojo",
       "top": -40,
-      "left": -150,
+      "left": -165,
       "attrs": { "color": "red" }
     },
     {
       "type": "wokwi-led",
       "id": "led_amarillo",
-      "top": 20,
-      "left": -150,
+      "top": 25,
+      "left": -165,
       "attrs": { "color": "yellow" }
     },
     {
       "type": "wokwi-led",
       "id": "led_verde",
-      "top": 80,
-      "left": -150,
+      "top": 90,
+      "left": -165,
       "attrs": { "color": "green" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r1",
-      "top": -10,
-      "left": -90,
+      "top": -5,
+      "left": -105,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r2",
-      "top": 50,
-      "left": -90,
+      "top": 60,
+      "left": -105,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-resistor",
       "id": "r3",
-      "top": 110,
-      "left": -90,
+      "top": 125,
+      "left": -105,
       "attrs": { "value": "220" }
     },
     {
       "type": "wokwi-pushbutton",
       "id": "btn",
-      "top": 150,
-      "left": -150,
+      "top": 160,
+      "left": -145,
       "attrs": { "color": "blue" }
     }
   ],
   "connections": [
-    ["esp:25", "r1:1", "red", ["h-15"]],
-    ["r1:2", "led_rojo:A", "red", ["h-10"]],
-    ["led_rojo:C", "esp:GND.1", "black", ["v-15", "h165", "v95"]],
+    ["esp:25", "r1:2", "red", ["h-15", "v-98"]],
+    ["r1:1", "led_rojo:A", "red", ["h0"]],
+    ["esp:GND.1", "led_rojo:C", "black", ["h-20", "v85", "h-194", "v-236"]],
 
-    ["esp:26", "r2:1", "gold", ["h-15"]],
-    ["r2:2", "led_amarillo:A", "gold", ["h-10"]],
-    ["led_amarillo:C", "esp:GND.1", "black", ["v-15", "h155", "v45"]],
+    ["esp:26", "r2:2", "gold", ["h-28", "v-43"]],
+    ["r2:1", "led_amarillo:A", "gold", ["h0"]],
+    ["esp:GND.1", "led_amarillo:C", "black", ["h-20", "v85", "h-194", "v-171"]],
 
-    ["esp:27", "r3:1", "green", ["h-15"]],
-    ["r3:2", "led_verde:A", "green", ["h-10"]],
-    ["led_verde:C", "esp:GND.1", "black", ["v-15", "h145", "v-5"]],
+    ["esp:27", "r3:2", "green", ["h-41", "v13"]],
+    ["r3:1", "led_verde:A", "green", ["h0"]],
+    ["esp:GND.1", "led_verde:C", "black", ["h-20", "v85", "h-194", "v-106"]],
 
-    ["esp:14", "btn:1.r", "blue", ["h-45"]],
-    ["btn:2.r", "esp:GND.1", "black", ["h15", "v-85"]]
+    ["esp:14", "btn:1.r", "blue", ["h-28", "v46"]],
+    ["esp:GND.1", "btn:2.l", "black", ["h-20", "v85", "h-194", "v-31"]]
   ]
 }
