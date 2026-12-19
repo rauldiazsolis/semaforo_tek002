@@ -42,3 +42,4 @@ const char *SemaforoLogica::obtenerNombreEstado() const {
     return "DESCONOCIDO";
   }
 }
+

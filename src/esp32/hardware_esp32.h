@@ -1,6 +1,6 @@
 #pragma once
 
-#include "hardware_semaforo.h"
+#include "semaforo/semaforo_hardware.h"
 #include <Arduino.h>
 
 class HardwareESP32 : public IHardwareSemaforo {
@@ -32,3 +32,4 @@ public:
     Serial.println(nombreEstado);
   }
 };
+

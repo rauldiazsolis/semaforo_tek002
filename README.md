@@ -5,7 +5,8 @@ Proyecto de aprendizaje sobre **ESP32 + PlatformIO + Wokwi**, enfocado en arquit
 ## Estructura del Proyecto
 
 - `src/main.cpp`: Punto de entrada del firmware Arduino/ESP32.
-- `lib/semaforo_logica/`: Lógica pura del semáforo (máquina de estados `ROJO → AMARILLO → VERDE` y debounce por software).
+- `src/semaforo/`: Dominio del semáforo en C++ puro (lógica, contrato HAL `IHardwareSemaforo` y controlador de 3 etapas).
+- `src/esp32/`: Adaptador físico para la placa (`HardwareESP32`).
 - `test/`: Pruebas automatizadas con Unity.
 - `diagram.json` y `wokwi.toml`: Definición del circuito virtual y configuración del simulador Wokwi.
 - `test_circuito.yaml`: Escenario E2E automatizado para Wokwi.

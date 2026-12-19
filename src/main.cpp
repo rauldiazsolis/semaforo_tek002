@@ -1,6 +1,6 @@
-#include "hardware_esp32.h"
-#include "semaforo_controlador.h"
-#include "semaforo_logica.h"
+#include "esp32/hardware_esp32.h"
+#include "semaforo/semaforo_controlador.h"
+#include "semaforo/semaforo_logica.h"
 #include <Arduino.h>
 
 const int PIN_ROJO = 25;

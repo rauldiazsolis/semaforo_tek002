@@ -1,4 +1,4 @@
-#include "semaforo_logica.h"
+#include "semaforo/semaforo_logica.h"
 #ifdef ARDUINO
 #include <Arduino.h>
 #endif

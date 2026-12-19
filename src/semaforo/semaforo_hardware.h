@@ -1,5 +1,4 @@
-#ifndef HARDWARE_SEMAFORO_H
-#define HARDWARE_SEMAFORO_H
+#pragma once
 
 // Contrato de abstracción de hardware (HAL) para el semáforo.
 // Permite intercambiar el ESP32 real por un mock en tests sin tocar la lógica.
@@ -12,6 +11,4 @@ public:
   virtual void escribirLeds(bool rojo, bool amarillo, bool verde) = 0;
   virtual void imprimirEstado(const char *nombreEstado) = 0;
 };
-
-#endif
 
