@@ -1,0 +1,14 @@
+CompileFlags:
+  Compiler: C:/Users/rauld/.platformio/packages/toolchain-xtensa-esp-elf/bin/xtensa-esp32-elf-g++.exe
+  Remove:
+    [
+      -mlongcalls,
+      -fno-tree-switch-conversion,
+      -fstrict-volatile-bitfields,
+      -mdisable-hardware-atomics,
+      -mfix-esp32-psram-cache-issue,
+      -mfix-esp32-psram-cache-strategy=memw,
+      -fno-jump-tables,
+      -mno-target-align,
+      -std=gnu++26,
+    ]

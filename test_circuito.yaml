@@ -1,0 +1,39 @@
+name: Prueba automatizada de ciclo del semaforo
+version: 1
+author: Lab TEK-002
+
+steps:
+  # 1. Al arrancar, debe imprimir el estado inicial ROJO
+  - wait-serial: "Estado actual: ROJO (Detenerse)"
+
+  # 2. Verificar estados eléctricos reales en los pines del ESP32
+  - expect-pin:
+      part-id: esp
+      pin: "25"
+      value: 1 # LED Rojo encendido
+  - expect-pin:
+      part-id: esp
+      pin: "26"
+      value: 0 # LED Amarillo apagado
+
+  # 3. Simular una pulsación válida (> 50ms para superar el debounce)
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 1
+  - delay: 80ms
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 0
+
+  # 4. Verificar que cambió a AMARILLO tanto por puerto serie como en los LEDs
+  - wait-serial: "Estado actual: AMARILLO (Precaucion)"
+  - expect-pin:
+      part-id: esp
+      pin: "25"
+      value: 0 # LED Rojo apagado
+  - expect-pin:
+      part-id: esp
+      pin: "26"
+      value: 1 # LED Amarillo encendido
