@@ -16,7 +16,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 ## Progreso General
 
-- [ ] **Sesión 1:** Entorno `native` y Tests Unitarios sin placa
+- [x] **Sesión 1:** Entorno `native` y Tests Unitarios sin placa
 - [ ] **Sesión 2:** Capa Intermedia (HAL) y Loop de 3 Etapas
 - [ ] **Sesión 3:** Tests de Integración con `HardwareMock`
 - [ ] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
@@ -27,11 +27,11 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 1: Entorno `native` y Tests Unitarios sin placa
 **Objetivo:** Ejecutar `test_semaforo.cpp` en PC en menos de 1 segundo sin conectar el ESP32.
 
-- [ ] Verificar/instalar compilador C++ local en Windows (`g++`)
-- [ ] Agregar `[env:native]` en `platformio.ini` manteniendo `[env:nodemcu-32s]`
-- [ ] Adaptar `test/test_semaforo.cpp` con `#ifdef ARDUINO` / `int main()` para que sea portable
-- [ ] Ejecutar `pio test -e native` y verificar que pasan los 3 tests
-- [ ] Hacer commit: `test: add native environment for hardware-free unit tests`
+- [x] Verificar/instalar compilador C++ local en Windows (`g++`)
+- [x] Agregar `[env:native]` en `platformio.ini` manteniendo `[env:nodemcu-32s]`
+- [x] Adaptar `test/test_semaforo.cpp` con `#ifdef ARDUINO` / `int main()` para que sea portable
+- [x] Ejecutar `pio test -e native` y verificar que pasan los 3 tests
+- [x] Hacer commit: `test: add native environment for hardware-free unit tests`
 
 ---
 

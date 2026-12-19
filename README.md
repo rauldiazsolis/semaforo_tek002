@@ -29,8 +29,11 @@ pio run
 # Subir firmware a la placa conectada por USB
 pio run -t upload
 
-# Ejecutar tests (en placa o en entorno native una vez configurado)
-pio test
+# Ejecutar tests unitarios en PC (sin placa, entorno [env:native])
+pio test -e native
+
+# Ejecutar tests en la placa ESP32 conectada por USB (entorno [env:nodemcu-32s])
+pio test -e nodemcu-32s
 ```
 
 ## Seguimiento

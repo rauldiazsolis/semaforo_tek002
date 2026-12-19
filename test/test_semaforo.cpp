@@ -1,5 +1,7 @@
 #include "semaforo_logica.h"
+#ifdef ARDUINO
 #include <Arduino.h>
+#endif
 #include <unity.h>
 
 // Se ejecuta antes de cada test
@@ -59,13 +61,21 @@ void test_cambia_ciclo_completo_con_pulsaciones_validas(void) {
   TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
 }
 
-void setup() {
-  delay(2000); // Pausa breve para que el monitor serie de PlatformIO se conecte
+int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_estado_inicial_es_rojo);
   RUN_TEST(test_ignora_ruido_menor_al_debounce);
   RUN_TEST(test_cambia_ciclo_completo_con_pulsaciones_validas);
-  UNITY_END();
+  return UNITY_END();
+}
+
+#ifdef ARDUINO
+void setup() {
+  delay(2000); // Pausa breve para que el monitor serie de PlatformIO se conecte
+  runUnityTests();
 }
 
 void loop() {}
+#else
+int main(int argc, char **argv) { return runUnityTests(); }
+#endif
