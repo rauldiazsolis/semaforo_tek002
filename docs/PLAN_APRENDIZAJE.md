@@ -43,7 +43,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] Implementar `HardwareESP32` encapsulando llamadas a Arduino
 - [x] Simplificar `src/main.cpp` para usar el controlador
 - [x] Verificar compilación con `pio run`
-- [ ] Hacer commit: `refactor: introduce HAL interface and 3-stage SemaforoControlador`
+- [x] Hacer commit: `refactor: introduce HAL interface and 3-stage SemaforoControlador`
 
 ---
 
