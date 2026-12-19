@@ -17,7 +17,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Progreso General
 
 - [x] **Sesión 1:** Entorno `native` y Tests Unitarios sin placa
-- [ ] **Sesión 2:** Capa Intermedia (HAL) y Loop de 3 Etapas
+- [x] **Sesión 2:** Capa Intermedia (HAL) y Loop de 3 Etapas
 - [ ] **Sesión 3:** Tests de Integración con `HardwareMock`
 - [ ] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
 - [ ] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
@@ -38,11 +38,11 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 2: Capa Intermedia (HAL) y Loop de 3 Etapas
 **Objetivo:** Desacoplar `main.cpp` mediante `IHardwareSemaforo` y `SemaforoControlador` con ciclo **Leer → Actualizar → Aplicar**.
 
-- [ ] Diseñar interfaz `IHardwareSemaforo` (`leerBoton`, `tiempoActualMs`, `escribirLeds`, `imprimirEstado`)
-- [ ] Crear `SemaforoControlador` con `iniciar()` y `tick()` (3 etapas)
-- [ ] Implementar `HardwareESP32` encapsulando llamadas a Arduino
-- [ ] Simplificar `src/main.cpp` para usar el controlador
-- [ ] Verificar compilación con `pio run`
+- [x] Diseñar interfaz `IHardwareSemaforo` (`leerBoton`, `tiempoActualMs`, `escribirLeds`, `imprimirEstado`)
+- [x] Crear `SemaforoControlador` con `iniciar()` y `tick()` (3 etapas)
+- [x] Implementar `HardwareESP32` encapsulando llamadas a Arduino
+- [x] Simplificar `src/main.cpp` para usar el controlador
+- [x] Verificar compilación con `pio run`
 - [ ] Hacer commit: `refactor: introduce HAL interface and 3-stage SemaforoControlador`
 
 ---

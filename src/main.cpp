@@ -1,3 +1,5 @@
+#include "hardware_esp32.h"
+#include "semaforo_controlador.h"
 #include "semaforo_logica.h"
 #include <Arduino.h>
 
@@ -6,31 +8,13 @@ const int PIN_AMARILLO = 26;
 const int PIN_VERDE = 27;
 const int PIN_BOTON = 14;
 
+HardwareESP32 hardware(PIN_ROJO, PIN_AMARILLO, PIN_VERDE, PIN_BOTON);
 SemaforoLogica semaforo(50); // 50 ms de debounce
-
-void aplicarHardware() {
-  EstadoSemaforo est = semaforo.obtenerEstado();
-  digitalWrite(PIN_ROJO, est == ROJO ? HIGH : LOW);
-  digitalWrite(PIN_AMARILLO, est == AMARILLO ? HIGH : LOW);
-  digitalWrite(PIN_VERDE, est == VERDE ? HIGH : LOW);
-
-  Serial.print("Estado actual: ");
-  Serial.println(semaforo.obtenerNombreEstado());
-}
+SemaforoControlador controlador(hardware, semaforo);
 
 void setup() {
-  Serial.begin(115200);
-  pinMode(PIN_ROJO, OUTPUT);
-  pinMode(PIN_AMARILLO, OUTPUT);
-  pinMode(PIN_VERDE, OUTPUT);
-  pinMode(PIN_BOTON, INPUT_PULLUP);
-
-  aplicarHardware();
+  hardware.configurarPines();
+  controlador.iniciar();
 }
 
-void loop() {
-  int lectura = digitalRead(PIN_BOTON);
-  if (semaforo.actualizar(lectura, millis())) {
-    aplicarHardware();
-  }
-}
+void loop() { controlador.tick(); }
