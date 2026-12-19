@@ -1,0 +1,117 @@
+name: Prueba automatizada de ciclo del semaforo
+version: 1
+author: Lab TEK-002
+
+steps:
+  # 1. Al arrancar, debe imprimir el estado inicial ROJO
+  - wait-serial: "Estado actual: ROJO (Detenerse)"
+
+  # 2. Verificar estados eléctricos iniciales en los pines del ESP32
+  - expect-pin:
+      part-id: esp
+      pin: "25"
+      value: 1 # LED Rojo encendido
+  - expect-pin:
+      part-id: esp
+      pin: "26"
+      value: 0 # LED Amarillo apagado
+  - expect-pin:
+      part-id: esp
+      pin: "27"
+      value: 0 # LED Verde apagado
+
+  # 3. Simular rebote corto (< 50ms): NO debe cambiar de estado
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 1
+  - delay: 20ms
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 0
+  - delay: 60ms
+  - expect-pin:
+      part-id: esp
+      pin: "25"
+      value: 1
+  - expect-pin:
+      part-id: esp
+      pin: "26"
+      value: 0
+  - expect-pin:
+      part-id: esp
+      pin: "27"
+      value: 0
+
+  # 4. Pulsación válida 1: ROJO -> AMARILLO
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 1
+  - wait-serial: "Estado actual: AMARILLO (Precaucion)"
+  - expect-pin:
+      part-id: esp
+      pin: "25"
+      value: 0
+  - expect-pin:
+      part-id: esp
+      pin: "26"
+      value: 1
+  - expect-pin:
+      part-id: esp
+      pin: "27"
+      value: 0
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 0
+  - delay: 80ms
+
+  # 5. Pulsación válida 2: AMARILLO -> VERDE
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 1
+  - wait-serial: "Estado actual: VERDE (Avanzar)"
+  - expect-pin:
+      part-id: esp
+      pin: "25"
+      value: 0
+  - expect-pin:
+      part-id: esp
+      pin: "26"
+      value: 0
+  - expect-pin:
+      part-id: esp
+      pin: "27"
+      value: 1
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 0
+  - delay: 80ms
+
+  # 6. Pulsación válida 3: VERDE -> ROJO (cierra el ciclo)
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 1
+  - wait-serial: "Estado actual: ROJO (Detenerse)"
+  - expect-pin:
+      part-id: esp
+      pin: "25"
+      value: 1
+  - expect-pin:
+      part-id: esp
+      pin: "26"
+      value: 0
+  - expect-pin:
+      part-id: esp
+      pin: "27"
+      value: 0
+  - set-control:
+      part-id: btn
+      control: pressed
+      value: 0
+  - delay: 80ms

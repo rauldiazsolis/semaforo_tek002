@@ -19,7 +19,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 1:** Entorno `native` y Tests Unitarios sin placa
 - [x] **Sesión 2:** Capa Intermedia (HAL) y Loop de 3 Etapas
 - [x] **Sesión 3:** Tests de Integración con `HardwareMock`
-- [ ] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
+- [x] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
 - [ ] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
 
 ---
@@ -60,10 +60,10 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 4: Tests E2E con Wokwi (`test_circuito.yaml`)
 **Objetivo:** Ejecutar pruebas automatizadas de extremo a extremo contra el circuito virtual en `diagram.json`.
 
-- [ ] Instalar `wokwi-cli` y verificar autenticación (`user.tok` / `WOKWI_CLI_TOKEN`)
-- [ ] Compilar firmware (`pio run`) y ejecutar `wokwi-cli --scenario test_circuito.yaml`
-- [ ] Ampliar `test_circuito.yaml` (ciclo completo `ROJO` → `AMARILLO` → `VERDE` → `ROJO` y caso de rebote)
-- [ ] Hacer commit: `test: configure wokwi-cli and complete E2E circuit scenario`
+- [x] Instalar `wokwi-cli` y verificar autenticación (`user.tok` / `WOKWI_CLI_TOKEN`)
+- [x] Compilar firmware (`pio run`) y ejecutar `wokwi-cli --scenario test_circuito.yaml`
+- [x] Ampliar `test_circuito.yaml` (ciclo completo `ROJO` → `AMARILLO` → `VERDE` → `ROJO` y caso de rebote)
+- [x] Hacer commit: `test: configure wokwi-cli and complete E2E circuit scenario`
 
 ---
 

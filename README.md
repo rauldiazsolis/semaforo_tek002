@@ -9,7 +9,7 @@ Proyecto de aprendizaje sobre **ESP32 + PlatformIO + Wokwi**, enfocado en arquit
 - `src/esp32/`: Adaptador físico para la placa (`HardwareESP32`).
 - `test/`: Pruebas automatizadas con Unity.
 - `diagram.json` y `wokwi.toml`: Definición del circuito virtual y configuración del simulador Wokwi.
-- `test_circuito.yaml`: Escenario E2E automatizado para Wokwi.
+- `test/e2e/test_circuito.yaml`: Escenario E2E automatizado para Wokwi.
 - `docs/PLAN_APRENDIZAJE.md`: Hoja de ruta y checklist de avance por sesiones.
 
 ## Conexiones (ESP32 NodeMCU-32S)
@@ -35,6 +35,9 @@ pio test -e native
 
 # Ejecutar tests en la placa ESP32 conectada por USB (entorno [env:nodemcu-32s])
 pio test -e nodemcu-32s
+
+# Ejecutar test E2E del circuito en Wokwi (requiere WOKWI_CLI_TOKEN)
+wokwi-cli --scenario test/e2e/test_circuito.yaml --timeout 15000 .
 ```
 
 ## Seguimiento
