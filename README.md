@@ -1,0 +1,39 @@
+# Semáforo ESP32 (`semaforo_tek002`)
+
+Proyecto de aprendizaje sobre **ESP32 + PlatformIO + Wokwi**, enfocado en arquitectura desacoplada y pruebas en múltiples niveles (unitarias, integración con mocks y E2E en simulador).
+
+## Estructura del Proyecto
+
+- `src/main.cpp`: Punto de entrada del firmware Arduino/ESP32.
+- `lib/semaforo_logica/`: Lógica pura del semáforo (máquina de estados `ROJO → AMARILLO → VERDE` y debounce por software).
+- `test/`: Pruebas automatizadas con Unity.
+- `diagram.json` y `wokwi.toml`: Definición del circuito virtual y configuración del simulador Wokwi.
+- `test_circuito.yaml`: Escenario E2E automatizado para Wokwi.
+- `docs/PLAN_APRENDIZAJE.md`: Hoja de ruta y checklist de avance por sesiones.
+
+## Conexiones (ESP32 NodeMCU-32S)
+
+| Componente | Pin ESP32 | Notas |
+| :--- | :--- | :--- |
+| LED Rojo | `25` | Resistencia 220 Ω a GND |
+| LED Amarillo | `26` | Resistencia 220 Ω a GND |
+| LED Verde | `27` | Resistencia 220 Ω a GND |
+| Botón | `14` | Configurado como `INPUT_PULLUP` (activo en `LOW`) |
+
+## Comandos Principales
+
+```powershell
+# Compilar el firmware para ESP32
+pio run
+
+# Subir firmware a la placa conectada por USB
+pio run -t upload
+
+# Ejecutar tests (en placa o en entorno native una vez configurado)
+pio test
+```
+
+## Seguimiento
+
+Consulta el progreso completo y las próximas tareas en [docs/PLAN_APRENDIZAJE.md](docs/PLAN_APRENDIZAJE.md).
+
