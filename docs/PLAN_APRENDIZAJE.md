@@ -18,7 +18,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 - [x] **Sesión 1:** Entorno `native` y Tests Unitarios sin placa
 - [x] **Sesión 2:** Capa Intermedia (HAL) y Loop de 3 Etapas
-- [ ] **Sesión 3:** Tests de Integración con `HardwareMock`
+- [x] **Sesión 3:** Tests de Integración con `HardwareMock`
 - [ ] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
 - [ ] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
 
@@ -50,10 +50,10 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 3: Tests de Integración con `HardwareMock`
 **Objetivo:** Probar en PC el ciclo de 3 etapas y el mapeo de estados a LEDs/Serial usando un mock en memoria.
 
-- [ ] Crear `HardwareMock` implementando `IHardwareSemaforo` en memoria
-- [ ] Escribir tests de integración (estado inicial, rebote ignorado, pulsaciones válidas y ciclo completo)
-- [ ] Ejecutar `pio test -e native` y verificar que pasan unitarios + integración
-- [ ] Hacer commit: `test: add integration tests for SemaforoControlador using HardwareMock`
+- [x] Crear `HardwareMock` implementando `IHardwareSemaforo` en memoria
+- [x] Escribir tests de integración (estado inicial, rebote ignorado, pulsaciones válidas y ciclo completo)
+- [x] Ejecutar `pio test -e native` y verificar que pasan unitarios + integración
+- [x] Hacer commit: `test: add integration tests for SemaforoControlador using HardwareMock`
 
 ---
 
