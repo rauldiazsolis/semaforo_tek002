@@ -22,6 +22,10 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
 - [x] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
 - [ ] **Sesión 6:** Variante Multi-Placa (`ESP32-C3 SuperMini`)
+- [ ] **Sesión 7:** Dominio por Comandos y Bluetooth Low Energy (BLE)
+- [ ] **Sesión 8:** WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
+- [ ] **Sesión 9:** Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
+- [ ] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
 
 ---
 
@@ -87,4 +91,46 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] Crear `test/e2e/test_circuito_c3.yaml` y validar ambas variantes en `wokwi-cli`
 - [x] Verificar compilación de ambos entornos (`pio run -e nodemcu-32s` y `pio run -e esp32-c3-supermini`) y `pio test -e native`
 - [ ] Validar en placa física ESP32-C3 SuperMini (`pio run -e esp32-c3-supermini -t upload`)
+
+---
+
+> **Nota de ritmo:** A partir de la Sesión 7 se avanza paso a paso, validando la comprensión y el funcionamiento de cada etapa antes de pasar a la siguiente.
+
+## Sesión 7: Dominio por Comandos y Bluetooth Low Energy (BLE)
+**Objetivo:** Extender el dominio en C++ puro para aceptar comandos externos sin acoplarse al transporte, e implementar un canal BLE GATT compatible con ambas placas.
+
+- [ ] Diseñar comandos y eventos de dominio en C++ puro (`NEXT`, `SET:<estado>`, `AUTO`, tiempos) con tests unitarios en `native`
+- [ ] Integrar recepción de comandos y notificación de cambios en `SemaforoControlador` (tests con mock en `native`)
+- [ ] Implementar adaptador BLE GATT en `src/esp32/` (característica *Write* para comandos y *Notify* para estado actual)
+- [ ] Verificar compilación multi-placa y probar en hardware real con app BLE (ej. *nRF Connect*) sin bloquear el botón físico
+
+---
+
+## Sesión 8: WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
+**Objetivo:** Conectar el ESP32 a WiFi sin bloquear el loop principal, guardar configuración en flash (NVS) y ofrecer fallback a Access Point.
+
+- [ ] Implementar módulo de persistencia en NVS (`Preferences`) para credenciales WiFi y tiempos del semáforo
+- [ ] Diseñar máquina de estados WiFi no bloqueante (intento STA → fallback a modo AP `Semaforo-Setup`)
+- [ ] Permitir configurar credenciales WiFi por BLE (y/o Serial) y persistirlas en NVS
+- [ ] Validar en placa física reconexión automática, fallback a AP y convivencia con el botón físico y BLE
+
+---
+
+## Sesión 9: Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
+**Objetivo:** Exponer una pequeña web de control y configuración en la red local, primero sobre HTTP y luego experimentando con HTTPS autofirmado.
+
+- [ ] Crear serialización de estado y parseo de comandos/configuración en C++ puro con tests en `native`
+- [ ] Levantar Web Server HTTP local con endpoints REST (`/api/estado`, `/api/comando`, `/api/config`)
+- [ ] Servir mini interfaz web embebida (HTML/JS ligero) para controlar el semáforo y editar configuración
+- [ ] Habilitar HTTPS con certificado autofirmado (`esp_https_server`), medir consumo de heap/RAM y analizar sus limitaciones en navegadores
+
+---
+
+## Sesión 10: Control Remoto por Internet con MQTT sobre TLS
+**Objetivo:** Controlar y monitorear el semáforo desde cualquier lugar a través de Internet usando un broker MQTT seguro (TLS).
+
+- [ ] Configurar broker MQTT en la nube (TLS puerto `8883`) y validar conexión segura con certificado raíz (CA) desde el ESP32
+- [ ] Publicar cambios de estado del semáforo y suscribirse al tópico de comandos reutilizando el parser del dominio
+- [ ] Probar control y monitoreo remoto por Internet (cliente MQTT / panel web)
+- [ ] Validación integral en placa física: botón físico + BLE + Web local + MQTT operando en conjunto
 
