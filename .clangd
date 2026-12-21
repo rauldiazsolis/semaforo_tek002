@@ -1,6 +1,5 @@
 CompileFlags:
-  Compiler: C:/Users/rauld/.platformio/packages/toolchain-xtensa-esp-elf/bin/xtensa-esp32-elf-g++.exe
-  Add: [-Isrc, -Iboards/nodemcu-32s]
+  Add: [-Isrc]
   Remove:
     [
       -mlongcalls,
@@ -11,5 +10,6 @@ CompileFlags:
       -mfix-esp32-psram-cache-strategy=memw,
       -fno-jump-tables,
       -mno-target-align,
+      -mtune=esp-base,
       -std=gnu++26,
     ]
