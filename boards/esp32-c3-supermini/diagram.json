@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "author": "Lab TEK-002",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-c3-devkitm-1",
+      "id": "esp",
+      "top": 0,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_rojo",
+      "top": -40,
+      "left": -165,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_amarillo",
+      "top": 25,
+      "left": -165,
+      "attrs": { "color": "yellow" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_verde",
+      "top": 90,
+      "left": -165,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -5,
+      "left": -105,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 60,
+      "left": -105,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 125,
+      "left": -105,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "top": 160,
+      "left": -145,
+      "attrs": { "color": "blue" }
+    }
+  ],
+  "connections": [
+    ["esp:3", "r1:2", "red", ["h-15", "v-98"]],
+    ["r1:1", "led_rojo:A", "red", ["h0"]],
+    ["esp:GND.1", "led_rojo:C", "black", ["h-20", "v85", "h-194", "v-236"]],
+
+    ["esp:4", "r2:2", "gold", ["h-28", "v-43"]],
+    ["r2:1", "led_amarillo:A", "gold", ["h0"]],
+    ["esp:GND.1", "led_amarillo:C", "black", ["h-20", "v85", "h-194", "v-171"]],
+
+    ["esp:5", "r3:2", "green", ["h-41", "v13"]],
+    ["r3:1", "led_verde:A", "green", ["h0"]],
+    ["esp:GND.1", "led_verde:C", "black", ["h-20", "v85", "h-194", "v-106"]],
+
+    ["esp:6", "btn:1.r", "blue", ["h-28", "v46"]],
+    ["esp:GND.1", "btn:2.l", "black", ["h-20", "v85", "h-194", "v-31"]]
+  ]
+}
+

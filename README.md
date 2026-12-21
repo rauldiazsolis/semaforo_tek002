@@ -8,11 +8,13 @@ Proyecto de aprendizaje sobre **ESP32 + PlatformIO + Wokwi**, enfocado en arquit
 - `src/semaforo/`: Dominio del semáforo en C++ puro (lógica, contrato HAL `IHardwareSemaforo` y controlador de 3 etapas).
 - `src/esp32/`: Adaptador físico para la placa (`HardwareESP32`).
 - `test/`: Pruebas automatizadas con Unity.
-- `diagram.json` y `wokwi.toml`: Definición del circuito virtual y configuración del simulador Wokwi.
-- `test/e2e/test_circuito.yaml`: Escenario E2E automatizado para Wokwi.
+- `boards/`: Variantes de hardware (`nodemcu-32s` y `esp32-c3-supermini`), cada una con su `pines.h`, `diagram.json` y `wokwi.toml`.
+- `test/e2e/`: Escenarios E2E automatizados para Wokwi (`test_circuito_nodemcu32s.yaml` y `test_circuito_c3.yaml`).
 - `docs/PLAN_APRENDIZAJE.md`: Hoja de ruta y checklist de avance por sesiones.
 
-## Conexiones (ESP32 NodeMCU-32S)
+## Conexiones por Variante
+
+### NodeMCU-32S (`boards/nodemcu-32s/pines.h`)
 
 | Componente | Pin ESP32 | Notas |
 | :--- | :--- | :--- |
@@ -21,23 +23,35 @@ Proyecto de aprendizaje sobre **ESP32 + PlatformIO + Wokwi**, enfocado en arquit
 | LED Verde | `27` | Resistencia 220 Ω a GND |
 | Botón | `14` | Configurado como `INPUT_PULLUP` (activo en `LOW`) |
 
+### ESP32-C3 SuperMini (`boards/esp32-c3-supermini/pines.h`)
+
+| Componente | Pin ESP32-C3 | Notas |
+| :--- | :--- | :--- |
+| LED Rojo | `3` | Resistencia 220 Ω a GND |
+| LED Amarillo | `4` | Resistencia 220 Ω a GND |
+| LED Verde | `5` | Resistencia 220 Ω a GND |
+| Botón | `6` | Configurado como `INPUT_PULLUP` (activo en `LOW`) |
+
 ## Comandos Principales
 
 ```powershell
-# Compilar el firmware para ESP32
-pio run
+# Compilar el firmware (por defecto nodemcu-32s, o especificar variante)
+pio run -e nodemcu-32s
+pio run -e esp32-c3-supermini
+
+# Actualizar compile_commands.json para clangd según el entorno activo
+pio run -t compiledb -e nodemcu-32s
 
 # Subir firmware a la placa conectada por USB
-pio run -t upload
+pio run -e nodemcu-32s -t upload
+pio run -e esp32-c3-supermini -t upload
 
-# Ejecutar tests unitarios en PC (sin placa, entorno [env:native])
+# Ejecutar tests unitarios e integración en PC (sin placa, entorno [env:native])
 pio test -e native
 
-# Ejecutar tests en la placa ESP32 conectada por USB (entorno [env:nodemcu-32s])
-pio test -e nodemcu-32s
-
-# Ejecutar test E2E del circuito en Wokwi (requiere WOKWI_CLI_TOKEN)
-wokwi-cli --scenario test/e2e/test_circuito.yaml --timeout 15000 .
+# Ejecutar tests E2E en Wokwi (requiere WOKWI_CLI_TOKEN)
+wokwi-cli boards/nodemcu-32s --scenario ../../test/e2e/test_circuito_nodemcu32s.yaml --timeout 15000
+pio run -e esp32-c3-supermini-wokwi; wokwi-cli boards/esp32-c3-supermini --scenario ../../test/e2e/test_circuito_c3.yaml --timeout 15000
 ```
 
 ## Seguimiento

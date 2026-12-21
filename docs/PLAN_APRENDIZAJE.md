@@ -21,6 +21,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 3:** Tests de Integración con `HardwareMock`
 - [x] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
 - [x] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
+- [ ] **Sesión 6:** Variante Multi-Placa (`ESP32-C3 SuperMini`)
 
 ---
 
@@ -74,4 +75,16 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] Crear reglas de trabajo para la IA en el workspace (arquitectura HAL, pirámide de tests, flujo Git)
 - [x] Validar las reglas con la revisión de consistencia del repositorio
 - [x] Hacer commit: `docs: add workspace AI rules for embedded architecture and testing`
+
+---
+
+## Sesión 6: Variante Multi-Placa (`ESP32-C3 SuperMini`)
+**Objetivo:** Soportar `ESP32-C3 SuperMini` manteniendo un único programa (`src/main.cpp`), inyectando pines por entorno desde `boards/<variante>/pines.h`, con su propio diagrama Wokwi y escenario E2E.
+
+- [ ] Agregar `[env:esp32-c3-supermini]` en `platformio.ini` con `-Iboards/esp32-c3-supermini` y soporte USB-CDC
+- [ ] Organizar variantes en `boards/<variante>/` (`pines.h`, `diagram.json`, `wokwi.toml`) y renombrar `test_circuito_nodemcu32s.yaml`
+- [ ] Configurar `.clangd` / `compile_commands.json` para resolver `pines.h`
+- [ ] Crear `test/e2e/test_circuito_c3.yaml` y validar ambas variantes en `wokwi-cli`
+- [ ] Verificar compilación de ambos entornos (`pio run -e nodemcu-32s` y `pio run -e esp32-c3-supermini`) y `pio test -e native`
+- [ ] Validar en placa física ESP32-C3 SuperMini (`pio run -e esp32-c3-supermini -t upload`)
 

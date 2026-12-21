@@ -1,6 +1,6 @@
 CompileFlags:
   Compiler: C:/Users/rauld/.platformio/packages/toolchain-xtensa-esp-elf/bin/xtensa-esp32-elf-g++.exe
-  Add: [-Isrc]
+  Add: [-Isrc, -Iboards/nodemcu-32s]
   Remove:
     [
       -mlongcalls,
