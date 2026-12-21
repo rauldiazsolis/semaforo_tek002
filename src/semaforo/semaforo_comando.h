@@ -1,6 +1,6 @@
 #pragma once
 
-#include "semaforo_logica.h"
+#include "semaforo_estado.h"
 
 // Comandos estrictos soportados (case-sensitive):
 // - "NEXT"                    : avanza al siguiente estado

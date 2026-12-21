@@ -1,6 +1,6 @@
 #pragma once
 
-enum EstadoSemaforo { ROJO = 0, AMARILLO = 1, VERDE = 2 };
+#include "semaforo_estado.h"
 
 class SemaforoLogica {
 private:
