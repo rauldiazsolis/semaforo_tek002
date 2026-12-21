@@ -61,20 +61,20 @@
     }
   ],
   "connections": [
-    ["esp:3", "r1:2", "red", ["h-15", "v-98"]],
+    ["esp:3", "r1:2", "red", ["h-28", "v-98"]],
     ["r1:1", "led_rojo:A", "red", ["h0"]],
-    ["esp:GND.1", "led_rojo:C", "black", ["h-20", "v85", "h-194", "v-236"]],
+    ["esp:GND.1", "led_rojo:C", "black", ["h-15", "v-65", "h-190", "v75"]],
 
-    ["esp:4", "r2:2", "gold", ["h-28", "v-43"]],
+    ["esp:4", "r2:2", "gold", ["h15", "v70", "h-160", "v-138"]],
     ["r2:1", "led_amarillo:A", "gold", ["h0"]],
-    ["esp:GND.1", "led_amarillo:C", "black", ["h-20", "v85", "h-194", "v-171"]],
+    ["esp:GND.1", "led_amarillo:C", "black", ["h-15", "v-65", "h-190", "v140"]],
 
-    ["esp:5", "r3:2", "green", ["h-41", "v13"]],
+    ["esp:5", "r3:2", "green", ["h25", "v90", "h-147"]],
     ["r3:1", "led_verde:A", "green", ["h0"]],
-    ["esp:GND.1", "led_verde:C", "black", ["h-20", "v85", "h-194", "v-106"]],
+    ["esp:GND.1", "led_verde:C", "black", ["h-15", "v-65", "h-190", "v205"]],
 
-    ["esp:6", "btn:1.r", "blue", ["h-28", "v46"]],
-    ["esp:GND.1", "btn:2.l", "black", ["h-20", "v85", "h-194", "v-31"]]
+    ["esp:6", "btn:1.r", "blue", ["h35", "v110", "h-215", "v-45"]],
+    ["esp:GND.1", "btn:2.l", "black", ["h-15", "v-65", "h-190", "v270"]]
   ]
 }
 

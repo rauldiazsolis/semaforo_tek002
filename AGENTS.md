@@ -21,3 +21,11 @@
    - **Unitario (`pio test -e native`):** lógica de dominio pura en PC, sin placa.
    - **Integración con Mocks (`pio test -e native`):** controlador + `*Mock` en memoria, en subcarpetas bajo `test/` (ej. `test/test_controlador/`).
    - **E2E (`wokwi-cli --scenario test/e2e/...`):** validar el firmware real contra `diagram.json` al cerrar hitos funcionales (cuidando la cuota mensual de Wokwi CI).
+
+## 4. Diagramas Wokwi (`diagram.json`)
+9. **Ruteo limpio y sin cruces:**
+   - Ubicar el bus común (`GND`) por el perímetro exterior (por encima de los componentes y por el lateral izquierdo) para no cruzar cables de señal.
+   - Si un pin está del lado opuesto de la placa, rodearla por fuera (nunca atravesar el chip) en carriles paralelos separados `~10–15 px`, dejando como carril interno el recorrido más corto y como externo el más largo.
+10. **Control exacto del último giro en Wokwi:**
+   - Wokwi ajusta automáticamente la longitud del **último** segmento al pin destino. Para fijar la coordenada de un giro antes de entrar al pin (y evitar superposiciones con otros cables o patas), incluir el segmento perpendicular previo (ej. `["h15", "v70", "h-160", "v-138"]` en lugar de terminar en `"h-160"`).
+11. **Validación:** Ejecutar `wokwi-cli lint boards/<variante>` tras cada cambio en `diagram.json`.
