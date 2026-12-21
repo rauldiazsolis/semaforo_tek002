@@ -54,6 +54,23 @@ wokwi-cli boards/nodemcu-32s --scenario ../../test/e2e/test_circuito_nodemcu32s.
 pio run -e esp32-c3-supermini-wokwi; wokwi-cli boards/esp32-c3-supermini --scenario ../../test/e2e/test_circuito_c3.yaml --timeout 15000
 ```
 
+## Cómo Agregar una Nueva Variante de Hardware
+
+Para sumar otra placa manteniendo exactamente el mismo código en `src/`:
+
+1. **Crear la carpeta de la placa** en `boards/<nueva-variante>/` con:
+   - `pines.h`: definir `PIN_ROJO`, `PIN_AMARILLO`, `PIN_VERDE` y `PIN_BOTON`.
+   - `diagram.json`: circuito virtual Wokwi con la placa y los pines elegidos.
+   - `wokwi.toml`: apuntando a `../../.pio/build/<entorno-wokwi>/firmware.bin` y `.elf`.
+2. **Registrar el entorno en `platformio.ini`:**
+   - Definir `[env:<nueva-variante>]` con `board`, `build_flags = -Iboards/<nueva-variante>` (y flags USB-CDC si la placa usa USB nativo) y `extra_scripts = post:scripts/update_compiledb.py`.
+   - Si la placa usa USB-CDC en físico pero Wokwi escucha `UART0`, agregar `[env:<nueva-variante>-wokwi]` heredando con `extends = env:<nueva-variante>` y `-DARDUINO_USB_CDC_ON_BOOT=0`.
+3. **Crear el escenario E2E** en `test/e2e/test_circuito_<nueva-variante>.yaml` validando los pines correspondientes.
+4. **Verificar los 3 niveles:**
+   - `pio test -e native` (unitarios + integración).
+   - `pio run -e <nueva-variante>` (compilación y actualización automática de `compile_commands.json` para `clangd`).
+   - `wokwi-cli boards/<nueva-variante> --scenario ../../test/e2e/test_circuito_<nueva-variante>.yaml --timeout 15000`.
+
 ## Seguimiento
 
 Consulta el progreso completo y las próximas tareas en [docs/PLAN_APRENDIZAJE.md](docs/PLAN_APRENDIZAJE.md).
