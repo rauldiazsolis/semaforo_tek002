@@ -2,7 +2,14 @@
 
 SemaforoLogica::SemaforoLogica(unsigned long debounceMs)
     : estadoActual(ROJO), estadoBotonEstable(1), // HIGH en reposo
-      ultimaLectura(1), ultimoTiempoCambio(0), tiempoDebounce(debounceMs) {}
+      ultimaLectura(1), ultimoTiempoCambio(0), tiempoDebounce(debounceMs),
+      modoAuto(false), tiempoRojoMs(3000), tiempoAmarilloMs(1000),
+      tiempoVerdeMs(3000), ultimoCambioEstadoMs(0) {}
+
+void SemaforoLogica::avanzarEstado(unsigned long tiempoActualMs) {
+  estadoActual = static_cast<EstadoSemaforo>((estadoActual + 1) % 3);
+  ultimoCambioEstadoMs = tiempoActualMs;
+}
 
 bool SemaforoLogica::actualizar(int lecturaBoton,
                                 unsigned long tiempoActualMs) {
@@ -12,20 +19,61 @@ bool SemaforoLogica::actualizar(int lecturaBoton,
     ultimoTiempoCambio = tiempoActualMs;
   }
 
-  if ((tiempoActualMs - ultimoTiempoCambio) > tiempoDebounce) {
-    if (lecturaBoton != estadoBotonEstable) {
-      estadoBotonEstable = lecturaBoton;
+  if ((tiempoActualMs - ultimoTiempoCambio) > tiempoDebounce &&
+      lecturaBoton != estadoBotonEstable) {
+    estadoBotonEstable = lecturaBoton;
 
-      // Flanco descendente válido (presionado = 0 / LOW)
-      if (estadoBotonEstable == 0) {
-        estadoActual = static_cast<EstadoSemaforo>((estadoActual + 1) % 3);
-        huboCambio = true;
-      }
+    // Flanco descendente válido (presionado = 0 / LOW)
+    if (estadoBotonEstable == 0) {
+      modoAuto = false;
+      avanzarEstado(tiempoActualMs);
+      huboCambio = true;
     }
   }
 
   ultimaLectura = lecturaBoton;
-  return huboCambio;
+
+  if (huboCambio || !modoAuto) return huboCambio;
+
+  unsigned long duracionMs = obtenerTiempoEstadoMs(estadoActual);
+  if ((tiempoActualMs - ultimoCambioEstadoMs) >= duracionMs) {
+    avanzarEstado(tiempoActualMs);
+    return true;
+  }
+
+  return false;
+}
+
+bool SemaforoLogica::ejecutarComando(const ComandoSemaforo &cmd,
+                                     unsigned long tiempoActualMs) {
+  switch (cmd.tipo) {
+  case TipoComando::SIGUIENTE:
+    modoAuto = false;
+    avanzarEstado(tiempoActualMs);
+    return true;
+
+  case TipoComando::FIJAR_ESTADO:
+    modoAuto = false;
+    if (cmd.estado == estadoActual) return false;
+    estadoActual = cmd.estado;
+    ultimoCambioEstadoMs = tiempoActualMs;
+    return true;
+
+  case TipoComando::MODO_AUTO:
+    modoAuto = cmd.modoAuto;
+    ultimoCambioEstadoMs = tiempoActualMs;
+    return false;
+
+  case TipoComando::CONFIGURAR_TIEMPOS:
+    tiempoRojoMs = cmd.tiempoRojoMs;
+    tiempoAmarilloMs = cmd.tiempoAmarilloMs;
+    tiempoVerdeMs = cmd.tiempoVerdeMs;
+    return false;
+
+  case TipoComando::INVALIDO:
+  default:
+    return false;
+  }
 }
 
 EstadoSemaforo SemaforoLogica::obtenerEstado() const { return estadoActual; }
@@ -43,3 +91,18 @@ const char *SemaforoLogica::obtenerNombreEstado() const {
   }
 }
 
+bool SemaforoLogica::esModoAuto() const { return modoAuto; }
+
+unsigned long
+SemaforoLogica::obtenerTiempoEstadoMs(EstadoSemaforo estado) const {
+  switch (estado) {
+  case ROJO:
+    return tiempoRojoMs;
+  case AMARILLO:
+    return tiempoAmarilloMs;
+  case VERDE:
+    return tiempoVerdeMs;
+  default:
+    return tiempoRojoMs;
+  }
+}

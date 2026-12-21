@@ -61,11 +61,76 @@ void test_cambia_ciclo_completo_con_pulsaciones_validas(void) {
   TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
 }
 
+void test_comando_next_y_set_fijan_estado_y_desactivan_auto(void) {
+  SemaforoLogica semaforo(50);
+
+  // Activar modo auto
+  semaforo.ejecutarComando(parsearComando("AUTO:1"), 100);
+  TEST_ASSERT_TRUE(semaforo.esModoAuto());
+
+  // NEXT avanza ROJO -> AMARILLO y pasa a manual
+  TEST_ASSERT_TRUE(semaforo.ejecutarComando(parsearComando("NEXT"), 200));
+  TEST_ASSERT_EQUAL(AMARILLO, semaforo.obtenerEstado());
+  TEST_ASSERT_FALSE(semaforo.esModoAuto());
+
+  // SET:AMARILLO sobre el mismo estado no reporta cambio
+  TEST_ASSERT_FALSE(
+      semaforo.ejecutarComando(parsearComando("SET:AMARILLO"), 300));
+
+  // SET:VERDE cambia estado y mantiene manual
+  semaforo.ejecutarComando(parsearComando("AUTO:1"), 400);
+  TEST_ASSERT_TRUE(semaforo.ejecutarComando(parsearComando("SET:VERDE"), 500));
+  TEST_ASSERT_EQUAL(VERDE, semaforo.obtenerEstado());
+  TEST_ASSERT_FALSE(semaforo.esModoAuto());
+}
+
+void test_modo_auto_avanza_segun_tiempos_configurados(void) {
+  SemaforoLogica semaforo(50);
+
+  // Configurar tiempos personalizados y activar automático en t=1000
+  TEST_ASSERT_FALSE(
+      semaforo.ejecutarComando(parsearComando("TIEMPOS:500,200,400"), 1000));
+  TEST_ASSERT_FALSE(semaforo.ejecutarComando(parsearComando("AUTO:1"), 1000));
+  TEST_ASSERT_TRUE(semaforo.esModoAuto());
+
+  // Antes de 500ms en ROJO no cambia
+  TEST_ASSERT_FALSE(semaforo.actualizar(1, 1499));
+  TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
+
+  // En t=1500ms (500ms transcurridos) pasa a AMARILLO
+  TEST_ASSERT_TRUE(semaforo.actualizar(1, 1500));
+  TEST_ASSERT_EQUAL(AMARILLO, semaforo.obtenerEstado());
+
+  // En t=1700ms (+200ms) pasa a VERDE
+  TEST_ASSERT_TRUE(semaforo.actualizar(1, 1700));
+  TEST_ASSERT_EQUAL(VERDE, semaforo.obtenerEstado());
+
+  // En t=2100ms (+400ms) vuelve a ROJO
+  TEST_ASSERT_TRUE(semaforo.actualizar(1, 2100));
+  TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
+}
+
+void test_boton_fisico_desactiva_modo_auto(void) {
+  SemaforoLogica semaforo(50);
+  semaforo.ejecutarComando(parsearComando("AUTO:1"), 0);
+  TEST_ASSERT_TRUE(semaforo.esModoAuto());
+
+  semaforo.actualizar(1, 100);
+  semaforo.actualizar(0, 120);
+  TEST_ASSERT_TRUE(semaforo.actualizar(0, 180));
+
+  TEST_ASSERT_EQUAL(AMARILLO, semaforo.obtenerEstado());
+  TEST_ASSERT_FALSE(semaforo.esModoAuto());
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_estado_inicial_es_rojo);
   RUN_TEST(test_ignora_ruido_menor_al_debounce);
   RUN_TEST(test_cambia_ciclo_completo_con_pulsaciones_validas);
+  RUN_TEST(test_comando_next_y_set_fijan_estado_y_desactivan_auto);
+  RUN_TEST(test_modo_auto_avanza_segun_tiempos_configurados);
+  RUN_TEST(test_boton_fisico_desactiva_modo_auto);
   return UNITY_END();
 }
 
