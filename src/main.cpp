@@ -74,6 +74,12 @@ void loop() {
   controlador.tick();
   procesarComandoWifiBle();
 
+  bool hayLongClick = controlador.consumirLongClick();
+  if (hayLongClick) {
+    wifiGestor.forzarModoAP();
+    imprimirEstadoWifi(wifiGestor.obtenerEstado());
+  }
+
   bool cambioWifi = wifiGestor.tick();
   if (cambioWifi) {
     imprimirEstadoWifi(wifiGestor.obtenerEstado());

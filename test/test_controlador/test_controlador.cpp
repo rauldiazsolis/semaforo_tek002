@@ -77,8 +77,8 @@ void test_controlador_ciclo_completo_con_mock(void) {
     mock.tiempoMs = tInicio + 160;
     controlador.tick();
 
-    // Esperar a que venza la ventana de doble click (300ms desde tInicio+55)
-    mock.tiempoMs = tInicio + 360;
+    // Esperar a que venza la ventana de doble click (220ms desde tInicio+160)
+    mock.tiempoMs = tInicio + 400;
     controlador.tick();
   };
 
@@ -111,7 +111,7 @@ void test_controlador_doble_click_activa_modo_auto(void) {
 
   controlador.iniciar();
 
-  // Primer click en t=65
+  // Primer click corto: presiona t=10..65, suelta t=100..155
   mock.lecturaBoton = 1;
   mock.tiempoMs = 0;
   controlador.tick();
@@ -122,29 +122,30 @@ void test_controlador_doble_click_activa_modo_auto(void) {
   mock.tiempoMs = 65;
   controlador.tick();
 
-  // Soltar y estabilizar
   mock.lecturaBoton = 1;
   mock.tiempoMs = 100;
   controlador.tick();
-  mock.tiempoMs = 160;
+  mock.tiempoMs = 155;
   controlador.tick();
 
-  // Segundo click en t=255 -> activa AUTO:1 (aún en ROJO)
+  // Segundo click corto: presiona t=180..235, suelta t=260..315 (< 155+220) -> AUTO:1
   mock.lecturaBoton = 0;
-  mock.tiempoMs = 200;
+  mock.tiempoMs = 180;
   controlador.tick();
-  mock.tiempoMs = 255;
+  mock.tiempoMs = 235;
   controlador.tick();
 
   mock.lecturaBoton = 1;
-  mock.tiempoMs = 300;
+  mock.tiempoMs = 260;
+  controlador.tick();
+  mock.tiempoMs = 315;
   controlador.tick();
 
   TEST_ASSERT_TRUE(logica.esModoAuto());
   TEST_ASSERT_TRUE(mock.ledRojo);
 
-  // Al cumplirse los 1500ms de ROJO (t=1755), cambia solo a AMARILLO
-  mock.tiempoMs = 1755;
+  // Al cumplirse los 1500ms de ROJO (t=315+1500 = 1815), cambia solo a AMARILLO
+  mock.tiempoMs = 1815;
   controlador.tick();
 
   TEST_ASSERT_FALSE(mock.ledRojo);
@@ -301,6 +302,33 @@ void test_multiplexor_lee_y_notifica_multiples_canales(void) {
   TEST_ASSERT_EQUAL(AMARILLO, canalWeb.ultimoEstadoNotificado);
 }
 
+void test_controlador_long_click_se_consume_sin_cambiar_semaforo(void) {
+  HardwareMock mock;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50);
+
+  controlador.iniciar();
+  TEST_ASSERT_FALSE(controlador.consumirLongClick());
+
+  mock.lecturaBoton = 1;
+  mock.tiempoMs = 0;
+  controlador.tick();
+
+  mock.lecturaBoton = 0;
+  mock.tiempoMs = 10;
+  controlador.tick();
+  mock.tiempoMs = 65;
+  controlador.tick();
+
+  mock.tiempoMs = 3065;
+  controlador.tick();
+
+  TEST_ASSERT_TRUE(controlador.consumirLongClick());
+  TEST_ASSERT_FALSE(controlador.consumirLongClick());
+  TEST_ASSERT_TRUE(mock.ledRojo);
+  TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
@@ -313,6 +341,7 @@ int runControladorTests(void) {
   RUN_TEST(test_controlador_restaura_config_al_iniciar);
   RUN_TEST(test_controlador_guarda_solo_acciones_explicitas_no_ticks_auto);
   RUN_TEST(test_multiplexor_lee_y_notifica_multiples_canales);
+  RUN_TEST(test_controlador_long_click_se_consume_sin_cambiar_semaforo);
   return UNITY_END();
 }
 

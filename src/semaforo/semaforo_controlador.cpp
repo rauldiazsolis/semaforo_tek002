@@ -6,7 +6,7 @@ SemaforoControlador::SemaforoControlador(IHardwareSemaforo &hardware,
                                          ICanalComandos *canalComandos,
                                          IAlmacenConfig *almacenConfig)
     : hw(hardware), logica(logicaSemaforo), boton(debounceMs),
-      canal(canalComandos), almacen(almacenConfig) {}
+      canal(canalComandos), almacen(almacenConfig), longClickPendiente(false) {}
 
 void SemaforoControlador::aplicarEstadoActual() {
   EstadoSemaforo est = logica.obtenerEstado();
@@ -27,6 +27,12 @@ void SemaforoControlador::iniciar() {
     logica.aplicarConfiguracion(configActual);
   }
   aplicarEstadoActual();
+}
+
+bool SemaforoControlador::consumirLongClick() {
+  if (!longClickPendiente) return false;
+  longClickPendiente = false;
+  return true;
 }
 
 void SemaforoControlador::tick() {
@@ -61,6 +67,9 @@ void SemaforoControlador::tick() {
     huboAccionExplicita = true;
     break;
   }
+  case EventoBoton::LONG_CLICK:
+    longClickPendiente = true;
+    break;
   case EventoBoton::NINGUNO:
     break;
   }
