@@ -13,4 +13,6 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 ## Arquitectura y Refactors Pendientes
 - [ ] **Mover `boton_debounce.h` fuera de `src/semaforo/`:** Hoy el módulo de botón no es específico del semáforo y el nombre `debounce` quedó chico; evaluar moverlo a un dominio propio (ej. `src/entrada/boton.h`), sumar soporte para múltiples botones (array/instancias) y `long-click` (para forzar modo configuración AP).
 - [ ] **Particiones Flash al combinar BLE + WiFi (`nodemcu-32s`):** Con solo BLE ya usa ~85.5% de Flash de la partición `default` (1.3 MB); al incluir `<WiFi.h>` en `main.cpp` probablemente convenga pasar a `board_build.partitions = min_spiffs.csv` en `platformio.ini`.
+- [ ] **Canal multiplexor (`canal_multiplexor.h`):** Combinar múltiples `ICanalComandos` (ej. `CanalBLE` + `CanalWeb` + `CanalMQTT`) bajo una sola interfaz para que `SemaforoControlador` no necesite cambios al sumar canales.
+- [ ] **Autenticación en la Web Local:** Evaluar proteger `/api/comando` y `/api/config` con usuario/clave HTTP o token cuando la web salga de pruebas locales.
 
