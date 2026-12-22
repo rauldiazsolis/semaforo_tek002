@@ -1,3 +1,4 @@
+#include "canal_mock.h"
 #include "hardware_mock.h"
 #include "semaforo/semaforo_controlador.h"
 #include "semaforo/semaforo_logica.h"
@@ -149,12 +150,82 @@ void test_controlador_doble_click_activa_modo_auto(void) {
   TEST_ASSERT_FALSE(mock.ledVerde);
 }
 
+void test_controlador_ejecuta_comando_externo_set_y_notifica(void) {
+  HardwareMock mock;
+  CanalComandosMock canal;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50, &canal);
+
+  controlador.iniciar();
+  TEST_ASSERT_EQUAL(1, canal.vecesNotificado);
+  TEST_ASSERT_EQUAL(ROJO, canal.ultimoEstadoNotificado);
+  TEST_ASSERT_FALSE(canal.ultimoModoAutoNotificado);
+
+  canal.encolarComando("SET:VERDE");
+  mock.tiempoMs = 100;
+  controlador.tick();
+
+  TEST_ASSERT_FALSE(mock.ledRojo);
+  TEST_ASSERT_FALSE(mock.ledAmarillo);
+  TEST_ASSERT_TRUE(mock.ledVerde);
+  TEST_ASSERT_EQUAL(2, canal.vecesNotificado);
+  TEST_ASSERT_EQUAL(VERDE, canal.ultimoEstadoNotificado);
+}
+
+void test_controlador_comando_auto_notifica_cambio_de_modo(void) {
+  HardwareMock mock;
+  CanalComandosMock canal;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50, &canal);
+
+  controlador.iniciar();
+
+  // AUTO:1 cambia el modo sin cambiar el color todavía -> debe notificar al canal
+  canal.encolarComando("AUTO:1");
+  mock.tiempoMs = 100;
+  controlador.tick();
+
+  TEST_ASSERT_TRUE(logica.esModoAuto());
+  TEST_ASSERT_EQUAL(2, canal.vecesNotificado);
+  TEST_ASSERT_EQUAL(ROJO, canal.ultimoEstadoNotificado);
+  TEST_ASSERT_TRUE(canal.ultimoModoAutoNotificado);
+  // No debió reescribir LEDs ni Serial porque el color no cambió
+  TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
+
+  // Al cumplirse 1500ms cambia a AMARILLO y notifica nuevamente
+  mock.tiempoMs = 1600;
+  controlador.tick();
+  TEST_ASSERT_TRUE(mock.ledAmarillo);
+  TEST_ASSERT_EQUAL(3, canal.vecesNotificado);
+  TEST_ASSERT_EQUAL(AMARILLO, canal.ultimoEstadoNotificado);
+}
+
+void test_controlador_ignora_comando_externo_invalido(void) {
+  HardwareMock mock;
+  CanalComandosMock canal;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50, &canal);
+
+  controlador.iniciar();
+
+  canal.encolarComando("COMANDO_INVALIDO");
+  mock.tiempoMs = 100;
+  controlador.tick();
+
+  TEST_ASSERT_TRUE(mock.ledRojo);
+  TEST_ASSERT_EQUAL(1, canal.vecesNotificado);
+  TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
   RUN_TEST(test_controlador_ignora_ruido_sin_reaplicar_salidas);
   RUN_TEST(test_controlador_ciclo_completo_con_mock);
   RUN_TEST(test_controlador_doble_click_activa_modo_auto);
+  RUN_TEST(test_controlador_ejecuta_comando_externo_set_y_notifica);
+  RUN_TEST(test_controlador_comando_auto_notifica_cambio_de_modo);
+  RUN_TEST(test_controlador_ignora_comando_externo_invalido);
   return UNITY_END();
 }
 
