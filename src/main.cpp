@@ -1,7 +1,6 @@
 #include "esp32/almacen_nvs.h"
 #include "esp32/canal_ble.h"
 #include "esp32/hardware_esp32.h"
-#include "esp32/servidor_http.h"
 #include "esp32/wifi_esp32.h"
 #include "pines.h"
 #include "semaforo/canal_multiplexor.h"
@@ -11,16 +10,41 @@
 #include "wifi/wifi_gestor.h"
 #include <Arduino.h>
 
+#define USAR_HTTPS 0
+
+#if USAR_HTTPS
+#include "esp32/servidor_https.h"
+#else
+#include "esp32/servidor_http.h"
+#endif
+
 HardwareESP32 hardware(PIN_ROJO, PIN_AMARILLO, PIN_VERDE, PIN_BOTON);
 CanalBLE canalBle("Semaforo-TEK002");
 AlmacenNVS almacen;
 HardwareWifiESP32 hardwareWifi;
 WifiGestor wifiGestor(hardwareWifi, 10000, "Semaforo-Setup");
-ServidorHttpESP32 servidorHttp(80, almacen, wifiGestor);
-CanalMultiplexor canalMux;
 
+#if USAR_HTTPS
+ServidorHttpsESP32 servidorWeb(almacen, wifiGestor);
+#else
+ServidorHttpESP32 servidorWeb(80, almacen, wifiGestor);
+#endif
+
+CanalMultiplexor canalMux;
 SemaforoLogica semaforo;
 SemaforoControlador controlador(hardware, semaforo, 25, &canalMux, &almacen);
+
+unsigned long ultimoLogHeapMs = 0;
+
+void imprimirHeap(const char *etiqueta) {
+  Serial.print("Heap [");
+  Serial.print(etiqueta);
+  Serial.print("] libre: ");
+  Serial.print(ESP.getFreeHeap());
+  Serial.print(" B | min: ");
+  Serial.print(ESP.getMinFreeHeap());
+  Serial.println(" B");
+}
 
 void imprimirEstadoWifi(EstadoWifi estado) {
   switch (estado) {
@@ -69,7 +93,7 @@ void setup() {
   canalBle.iniciar();
 
   canalMux.agregar(&canalBle);
-  canalMux.agregar(&servidorHttp);
+  canalMux.agregar(&servidorWeb);
   controlador.iniciar();
 
   ConfigSemaforo cfg;
@@ -77,13 +101,18 @@ void setup() {
   wifiGestor.iniciar(cfg.ssid, cfg.password);
   imprimirEstadoWifi(wifiGestor.obtenerEstado());
 
-  servidorHttp.iniciar();
+  servidorWeb.iniciar();
+#if USAR_HTTPS
+  Serial.println("HTTPS: servidor iniciado en puerto 443");
+#else
   Serial.println("HTTP: servidor iniciado en puerto 80");
+#endif
+  imprimirHeap("inicio");
 }
 
 void loop() {
   controlador.tick();
-  servidorHttp.tick();
+  servidorWeb.tick();
   procesarComandoWifiBle();
 
   bool hayLongClick = controlador.consumirLongClick();
@@ -95,5 +124,11 @@ void loop() {
   bool cambioWifi = wifiGestor.tick();
   if (cambioWifi) {
     imprimirEstadoWifi(wifiGestor.obtenerEstado());
+  }
+
+  unsigned long ahora = millis();
+  if (ahora - ultimoLogHeapMs >= 10000) {
+    ultimoLogHeapMs = ahora;
+    imprimirHeap("periodico");
   }
 }
