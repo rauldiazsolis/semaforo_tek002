@@ -60,6 +60,21 @@ public:
     estadoActual = EstadoWifi::MODO_AP;
   }
 
+  void alternarModoAP() {
+    if (estadoActual != EstadoWifi::MODO_AP) {
+      forzarModoAP();
+      return;
+    }
+
+    hw.detenerAP();
+    esperandoReintento = false;
+    if (ssidSta[0] != '\0') {
+      iniciarIntentoSTA();
+      return;
+    }
+    estadoActual = EstadoWifi::INACTIVO;
+  }
+
   // Avanza la máquina de estados WiFi sin bloquear.
   // Devuelve true si hubo una transición de EstadoWifi.
   bool tick() {

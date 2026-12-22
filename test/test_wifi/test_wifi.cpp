@@ -12,6 +12,7 @@ public:
   unsigned long tiempoMs = 0;
   int vecesInicioSTA = 0;
   int vecesInicioAP = 0;
+  int vecesDetenerAP = 0;
   char ultimoSsidSTA[33] = {0};
   char ultimoSsidAP[33] = {0};
 
@@ -29,6 +30,8 @@ public:
     std::strncpy(ultimoSsidAP, ssidAP, sizeof(ultimoSsidAP) - 1);
     ultimoSsidAP[sizeof(ultimoSsidAP) - 1] = '\0';
   }
+
+  void detenerAP() override { vecesDetenerAP++; }
 
   unsigned long tiempoActualMs() override { return tiempoMs; }
 };
@@ -105,6 +108,28 @@ void test_wifi_forzar_modo_ap_solo_por_intencion(void) {
   TEST_ASSERT_EQUAL_STRING("Semaforo-Setup", mock.ultimoSsidAP);
 }
 
+void test_wifi_alternar_ap_sale_a_inactivo_o_reintenta_sta(void) {
+  HardwareWifiMock mock;
+  WifiGestor wifi(mock, 10000, "Semaforo-Setup", 15000);
+
+  // Sin SSID: alternar entra a MODO_AP y segundo alternar apaga AP -> INACTIVO
+  wifi.iniciar("", "");
+  wifi.alternarModoAP();
+  TEST_ASSERT_EQUAL(EstadoWifi::MODO_AP, wifi.obtenerEstado());
+  wifi.alternarModoAP();
+  TEST_ASSERT_EQUAL(EstadoWifi::INACTIVO, wifi.obtenerEstado());
+  TEST_ASSERT_EQUAL(1, mock.vecesDetenerAP);
+
+  // Con SSID: segundo alternar apaga AP y vuelve a CONECTANDO_STA
+  wifi.iniciar("MiRed", "Clave123");
+  wifi.alternarModoAP();
+  TEST_ASSERT_EQUAL(EstadoWifi::MODO_AP, wifi.obtenerEstado());
+  wifi.alternarModoAP();
+  TEST_ASSERT_EQUAL(EstadoWifi::CONECTANDO_STA, wifi.obtenerEstado());
+  TEST_ASSERT_EQUAL(2, mock.vecesDetenerAP);
+  TEST_ASSERT_EQUAL(2, mock.vecesInicioSTA);
+}
+
 void test_wifi_desconexion_reintenta_sta(void) {
   HardwareWifiMock mock;
   WifiGestor wifi(mock, 10000, "Semaforo-Setup", 15000);
@@ -160,6 +185,7 @@ int runUnityTests(void) {
   RUN_TEST(test_wifi_conecta_sta_antes_del_timeout);
   RUN_TEST(test_wifi_timeout_pasa_a_inactivo_y_reintenta_sta_sin_ap);
   RUN_TEST(test_wifi_forzar_modo_ap_solo_por_intencion);
+  RUN_TEST(test_wifi_alternar_ap_sale_a_inactivo_o_reintenta_sta);
   RUN_TEST(test_wifi_desconexion_reintenta_sta);
   RUN_TEST(test_parsear_comando_wifi_valido_y_red_abierta);
   RUN_TEST(test_parsear_comando_wifi_rechaza_formatos_invalidos);

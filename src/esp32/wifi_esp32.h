@@ -18,6 +18,11 @@ public:
     WiFi.softAP(ssidAP);
   }
 
+  void detenerAP() override {
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(WIFI_OFF);
+  }
+
   unsigned long tiempoActualMs() override { return millis(); }
 };
 

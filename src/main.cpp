@@ -76,7 +76,7 @@ void loop() {
 
   bool hayLongClick = controlador.consumirLongClick();
   if (hayLongClick) {
-    wifiGestor.forzarModoAP();
+    wifiGestor.alternarModoAP();
     imprimirEstadoWifi(wifiGestor.obtenerEstado());
   }
 

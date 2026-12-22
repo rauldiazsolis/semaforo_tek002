@@ -54,7 +54,12 @@ void SemaforoControlador::tick() {
   switch (evento) {
   case EventoBoton::CLICK_SIMPLE: {
     ComandoSemaforo cmd;
-    cmd.tipo = TipoComando::SIGUIENTE;
+    if (logica.esModoAuto()) {
+      cmd.tipo = TipoComando::MODO_AUTO;
+      cmd.modoAuto = false;
+    } else {
+      cmd.tipo = TipoComando::SIGUIENTE;
+    }
     huboCambioColor = logica.ejecutarComando(cmd, ahoraMs);
     huboAccionExplicita = true;
     break;

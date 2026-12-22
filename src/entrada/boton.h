@@ -38,7 +38,7 @@ private:
   }
 
 public:
-  Boton(unsigned long debounceMs = 25, unsigned long ventanaDobleClickMs = 220,
+  Boton(unsigned long debounceMs = 25, unsigned long ventanaDobleClickMs = 300,
         unsigned long tiempoLongClickMs = 3000)
       : estadoEstable(1), ultimaLectura(1), ultimoCambioMs(0),
         tiempoDebounceMs(debounceMs), ventanaDobleClickMs(ventanaDobleClickMs),
