@@ -19,7 +19,7 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [x] **Limpiar `src/main.cpp`:** Extraído `SistemaRedESP32` en `src/esp32/sistema_red_esp32.h`; `main.cpp` quedó con instanciación, `setup()` y `loop()`.
 - [x] **Simplificar `obtenerNombreEstado()` en `SemaforoLogica`:** Quitado `"(Detenerse)"`, `"(Precaucion)"` y `"(Avanzar)"` (actualizados tests unitarios, integración y Wokwi E2E).
 - [x] **Agregar `CanalSerial` (`ICanalComandos`):** Implementado en `src/esp32/canal_serial.h` (lectura no bloqueante byte a byte + `monitor_echo = yes` en `platformio.ini`) y registrado en `CanalMultiplexor`.
-- [ ] **Push en tiempo real para la Web Local:** Reemplazar el polling cada 1 s en `pagina_web.h` por **SSE (`EventSource`)** o **WebSockets** (o explorar **Web Bluetooth**, que requiere HTTPS).
+- [x] **Push en tiempo real para la Web Local:** Implementado push instantáneo por **SSE (`EventSource`)** usando `WiFiServer(81)` en `servidor_http.h` y `pagina_web.h`.
 - [ ] **Separar orquestación fuera de `SemaforoControlador`:** Evaluar en el futuro dejar `SemaforoControlador` solo con LEDs + `SemaforoLogica`, y mover `Boton`, `ICanalComandos` e `IAlmacenConfig` a un coordinador de aplicación.
 - [ ] **Migrar `EstadoSemaforo` a `enum class : uint8_t`:** Reemplazar el `enum` clásico en `semaforo_estado.h` por `enum class` con un helper de transición para cumplir la regla 11 de `AGENTS.md`.
 - [ ] **Ayuda (`HELP`) y mensajes de error en comandos:** Agregar comando de ayuda listando los comandos disponibles y devolver feedback explícito cuando un comando es inválido o rechazado (Serial/BLE).
