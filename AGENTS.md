@@ -20,6 +20,7 @@
 9. **Arquitectura en capas (HAL + 3 etapas):**
    - Mantener la **lógica de dominio** y los **controladores** en C++ puro, sin `#include <Arduino.h>` ni llamadas directas a pines, reloj (`millis`) o `Serial`, y libres de detalles físicos (ej. debounce separado de la lógica de negocio).
    - Abstraer el hardware mediante interfaces HAL (`*_hardware.h`) y estructurar los controladores con un ciclo explícito de 3 etapas: **Leer → Actualizar → Aplicar**.
+   - **Ejecución no bloqueante:** ningún `tick()` ni `loop()` debe usar `delay()` ni bucles `while` de espera, para no bloquear periféricos ni tareas FreeRTOS (especialmente crítico en micros de 1 núcleo como el ESP32-C3).
 10. **Estilo C++ compacto:** Usar `#pragma once` en los headers, formato *header-only* para adaptadores simples/mocks, *early returns* / *guards* en una sola línea evitando `if` anidados innecesarios, y evitar asignaciones dinámicas (`std::string`) en el dominio cuando basten C-strings simples.
 11. **Mutaciones explícitas y `enum class`:**
     - Evitar llamadas con efectos secundarios (que cambian estado) dentro de condiciones `if` (especialmente combinadas con `&&` o `||`); ejecutarlas antes o dentro del bloque `{ ... }`, o documentar explícitamente por qué si hiciera falta.

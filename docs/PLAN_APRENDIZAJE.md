@@ -111,8 +111,8 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 **Objetivo:** Conectar el ESP32 a WiFi sin bloquear el loop principal, guardar configuración en flash (NVS) y ofrecer fallback a Access Point.
 
 - [x] Implementar módulo de persistencia en NVS (`Preferences`) para credenciales WiFi y tiempos del semáforo e integrarlo en arranque y cambios explícitos
-- [ ] Diseñar máquina de estados WiFi no bloqueante (intento STA → fallback a modo AP `Semaforo-Setup`)
-- [ ] Permitir configurar credenciales WiFi por BLE (y/o Serial) y persistirlas en NVS
+- [x] Diseñar máquina de estados WiFi no bloqueante (intento STA → fallback a modo AP `Semaforo-Setup`) con adaptador `HardwareWifiESP32` y tests en `native`
+- [ ] Conectar `WifiGestor` en `main.cpp` y permitir configurar credenciales WiFi por BLE (y/o Serial) persistiendo en NVS
 - [ ] Validar en placa física reconexión automática, fallback a AP y convivencia con el botón físico y BLE
 
 ---
