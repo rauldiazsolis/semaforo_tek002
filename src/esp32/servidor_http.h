@@ -7,12 +7,15 @@
 #include "web/web_protocolo.h"
 #include "wifi/wifi_gestor.h"
 #include <WebServer.h>
+#include <WiFi.h>
 #include <cstdio>
 #include <cstring>
 
 class ServidorHttpESP32 : public ICanalComandos {
 private:
   WebServer server;
+  WiFiServer sseServer{81};
+  WiFiClient sseClient;
   IAlmacenConfig &almacen;
   WifiGestor &wifi;
 
@@ -106,6 +109,42 @@ private:
     }
   }
 
+  void enviarEventoSse(WiFiClient &cli) {
+    ConfigSemaforo cfg;
+    almacen.cargar(cfg);
+
+    char json[200] = {0};
+    bool ok = serializarEstadoJson(
+        json, sizeof(json), estadoActual, modoAutoActual, cfg.tiempoRojoMs,
+        cfg.tiempoAmarilloMs, cfg.tiempoVerdeMs, wifi.obtenerEstado());
+    if (!ok) return;
+
+    cli.print("data: ");
+    cli.print(json);
+    cli.print("\n\n");
+  }
+
+  void atenderSse() {
+    WiFiClient nuevo = sseServer.available();
+    if (!nuevo) return;
+
+    while (nuevo.available()) {
+      nuevo.read();
+    }
+
+    if (sseClient && sseClient.connected()) {
+      sseClient.stop();
+    }
+
+    sseClient = nuevo;
+    sseClient.print("HTTP/1.1 200 OK\r\n"
+                    "Content-Type: text/event-stream\r\n"
+                    "Cache-Control: no-cache\r\n"
+                    "Connection: keep-alive\r\n"
+                    "Access-Control-Allow-Origin: *\r\n\r\n");
+    enviarEventoSse(sseClient);
+  }
+
 public:
   ServidorHttpESP32(uint16_t puerto, IAlmacenConfig &almacenConfig,
                     WifiGestor &wifiGestor)
@@ -119,9 +158,13 @@ public:
     server.on("/api/config", HTTP_GET, [this]() { manejarGetConfig(); });
     server.on("/api/config", HTTP_POST, [this]() { manejarPostConfig(); });
     server.begin();
+    sseServer.begin();
   }
 
-  void tick() { server.handleClient(); }
+  void tick() {
+    server.handleClient();
+    atenderSse();
+  }
 
   bool leerComando(char *buffer, std::size_t maxLen) override {
     if (!hayComando || buffer == nullptr || maxLen == 0) return false;
@@ -134,6 +177,9 @@ public:
   void notificarEstado(EstadoSemaforo estado, bool modoAuto) override {
     estadoActual = estado;
     modoAutoActual = modoAuto;
+    if (sseClient && sseClient.connected()) {
+      enviarEventoSse(sseClient);
+    }
   }
 };
 

@@ -78,15 +78,18 @@ static const char PAGINA_WEB_HTML[] PROGMEM = R"rawliteral(
       el.className = err ? 'msg err' : 'msg';
     }
 
+    function aplicarEstado(d) {
+      ['ROJO', 'AMARILLO', 'VERDE'].forEach(c => {
+        document.getElementById('l-' + c).classList.toggle('on', d.estado === c);
+      });
+      document.getElementById('modo').textContent = d.modoAuto ? 'AUTO' : 'MANUAL';
+      document.getElementById('wifi').textContent = d.wifi;
+    }
+
     async function actualizarEstado() {
       try {
         const res = await fetch('/api/estado');
-        const d = await res.json();
-        ['ROJO', 'AMARILLO', 'VERDE'].forEach(c => {
-          document.getElementById('l-' + c).classList.toggle('on', d.estado === c);
-        });
-        document.getElementById('modo').textContent = d.modoAuto ? 'AUTO' : 'MANUAL';
-        document.getElementById('wifi').textContent = d.wifi;
+        aplicarEstado(await res.json());
       } catch (e) {}
     }
 
@@ -109,7 +112,6 @@ static const char PAGINA_WEB_HTML[] PROGMEM = R"rawliteral(
           body: cmd
         });
         if (!res.ok) throw new Error();
-        setTimeout(actualizarEstado, 80);
       } catch (e) {
         mostrarMsg('Error enviando comando', true);
       }
@@ -140,7 +142,10 @@ static const char PAGINA_WEB_HTML[] PROGMEM = R"rawliteral(
 
     cargarConfig();
     actualizarEstado();
-    setInterval(actualizarEstado, 1000);
+    const es = new EventSource('http://' + location.hostname + ':81/eventos');
+    es.onmessage = (ev) => {
+      try { aplicarEstado(JSON.parse(ev.data)); } catch (e) {}
+    };
   </script>
 </body>
 </html>
