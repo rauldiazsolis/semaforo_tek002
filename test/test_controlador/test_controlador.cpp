@@ -73,6 +73,10 @@ void test_controlador_ciclo_completo_con_mock(void) {
 
     mock.tiempoMs = tInicio + 160;
     controlador.tick();
+
+    // Esperar a que venza la ventana de doble click (300ms desde tInicio+55)
+    mock.tiempoMs = tInicio + 360;
+    controlador.tick();
   };
 
   // 1. ROJO -> AMARILLO
@@ -83,18 +87,66 @@ void test_controlador_ciclo_completo_con_mock(void) {
   TEST_ASSERT_EQUAL_STRING("AMARILLO (Precaucion)", mock.ultimoEstado);
 
   // 2. AMARILLO -> VERDE
-  pulsarYEstabilizar(200);
+  pulsarYEstabilizar(500);
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_TRUE(mock.ledVerde);
   TEST_ASSERT_EQUAL_STRING("VERDE (Avanzar)", mock.ultimoEstado);
 
   // 3. VERDE -> ROJO
-  pulsarYEstabilizar(400);
+  pulsarYEstabilizar(1000);
   TEST_ASSERT_TRUE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_FALSE(mock.ledVerde);
   TEST_ASSERT_EQUAL_STRING("ROJO (Detenerse)", mock.ultimoEstado);
+}
+
+void test_controlador_doble_click_activa_modo_auto(void) {
+  HardwareMock mock;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50);
+
+  controlador.iniciar();
+
+  // Primer click en t=65
+  mock.lecturaBoton = 1;
+  mock.tiempoMs = 0;
+  controlador.tick();
+
+  mock.lecturaBoton = 0;
+  mock.tiempoMs = 10;
+  controlador.tick();
+  mock.tiempoMs = 65;
+  controlador.tick();
+
+  // Soltar y estabilizar
+  mock.lecturaBoton = 1;
+  mock.tiempoMs = 100;
+  controlador.tick();
+  mock.tiempoMs = 160;
+  controlador.tick();
+
+  // Segundo click en t=255 -> activa AUTO:1 (aún en ROJO)
+  mock.lecturaBoton = 0;
+  mock.tiempoMs = 200;
+  controlador.tick();
+  mock.tiempoMs = 255;
+  controlador.tick();
+
+  mock.lecturaBoton = 1;
+  mock.tiempoMs = 300;
+  controlador.tick();
+
+  TEST_ASSERT_TRUE(logica.esModoAuto());
+  TEST_ASSERT_TRUE(mock.ledRojo);
+
+  // Al cumplirse los 1500ms de ROJO (t=1755), cambia solo a AMARILLO
+  mock.tiempoMs = 1755;
+  controlador.tick();
+
+  TEST_ASSERT_FALSE(mock.ledRojo);
+  TEST_ASSERT_TRUE(mock.ledAmarillo);
+  TEST_ASSERT_FALSE(mock.ledVerde);
 }
 
 int runControladorTests(void) {
@@ -102,6 +154,7 @@ int runControladorTests(void) {
   RUN_TEST(test_controlador_inicia_en_rojo);
   RUN_TEST(test_controlador_ignora_ruido_sin_reaplicar_salidas);
   RUN_TEST(test_controlador_ciclo_completo_con_mock);
+  RUN_TEST(test_controlador_doble_click_activa_modo_auto);
   return UNITY_END();
 }
 

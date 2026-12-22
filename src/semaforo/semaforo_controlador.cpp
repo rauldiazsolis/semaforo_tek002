@@ -19,10 +19,17 @@ void SemaforoControlador::tick() {
   unsigned long ahoraMs = hw.tiempoActualMs();
 
   // 2. Actualizar entradas y lógica de estados
+  EventoBoton evento = boton.actualizar(lectura, ahoraMs);
   bool huboCambio = false;
-  if (boton.actualizar(lectura, ahoraMs)) {
+
+  if (evento == EventoBoton::CLICK_SIMPLE) {
     ComandoSemaforo cmd;
     cmd.tipo = TipoComando::SIGUIENTE;
+    huboCambio = logica.ejecutarComando(cmd, ahoraMs);
+  } else if (evento == EventoBoton::DOBLE_CLICK) {
+    ComandoSemaforo cmd;
+    cmd.tipo = TipoComando::MODO_AUTO;
+    cmd.modoAuto = true;
     huboCambio = logica.ejecutarComando(cmd, ahoraMs);
   } else {
     huboCambio = logica.actualizar(ahoraMs);

@@ -1,8 +1,8 @@
 #include "semaforo_logica.h"
 
 SemaforoLogica::SemaforoLogica()
-    : estadoActual(ROJO), modoAuto(false), tiempoRojoMs(3000),
-      tiempoAmarilloMs(1000), tiempoVerdeMs(3000), ultimoCambioEstadoMs(0) {}
+    : estadoActual(ROJO), modoAuto(false), tiempoRojoMs(1500),
+      tiempoAmarilloMs(1000), tiempoVerdeMs(1500), ultimoCambioEstadoMs(0) {}
 
 void SemaforoLogica::avanzarEstado(unsigned long tiempoActualMs) {
   estadoActual = static_cast<EstadoSemaforo>((estadoActual + 1) % 3);

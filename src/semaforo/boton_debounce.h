@@ -1,5 +1,7 @@
 #pragma once
 
+enum class EventoBoton { NINGUNO = 0, CLICK_SIMPLE, DOBLE_CLICK };
+
 class BotonDebounce {
 private:
   int estadoEstable;
@@ -7,24 +9,57 @@ private:
   unsigned long ultimoCambioMs;
   unsigned long tiempoDebounceMs;
 
-public:
-  BotonDebounce(unsigned long debounceMs = 50)
-      : estadoEstable(1), ultimaLectura(1), ultimoCambioMs(0),
-        tiempoDebounceMs(debounceMs) {}
+  unsigned long ventanaDobleClickMs;
+  bool clickPendiente;
+  unsigned long tiempoPrimerClickMs;
 
-  // Procesa la lectura del pin (0 = presionado/LOW, 1 = suelto/HIGH).
-  // Devuelve true solo en el flanco descendente válido tras superar el debounce.
-  bool actualizar(int lecturaPin, unsigned long tiempoActualMs) {
-    if (lecturaPin != ultimaLectura) {
+  bool detectarFlancoDescendente(int estadoLeido, unsigned long tiempoActualMs) {
+    if (estadoLeido != ultimaLectura) {
       ultimoCambioMs = tiempoActualMs;
     }
-    ultimaLectura = lecturaPin;
+    ultimaLectura = estadoLeido;
 
     if ((tiempoActualMs - ultimoCambioMs) <= tiempoDebounceMs) return false;
-    if (lecturaPin == estadoEstable) return false;
+    if (estadoLeido == estadoEstable) return false;
 
-    estadoEstable = lecturaPin;
+    estadoEstable = estadoLeido;
     return estadoEstable == 0;
   }
-};
 
+public:
+  BotonDebounce(unsigned long debounceMs = 25,
+                unsigned long ventanaDobleClickMs = 220)
+      : estadoEstable(1), ultimaLectura(1), ultimoCambioMs(0),
+        tiempoDebounceMs(debounceMs), ventanaDobleClickMs(ventanaDobleClickMs),
+        clickPendiente(false), tiempoPrimerClickMs(0) {}
+
+  // Procesa el nivel eléctrico leído (0 = presionado/LOW, 1 = suelto/HIGH).
+  // Devuelve CLICK_SIMPLE tras vencer la ventana de doble click, o DOBLE_CLICK
+  // si llega una segunda pulsación válida dentro de esa ventana.
+  EventoBoton actualizar(int estadoLeido, unsigned long tiempoActualMs) {
+    bool flancoValido = detectarFlancoDescendente(estadoLeido, tiempoActualMs);
+
+    if (flancoValido && ventanaDobleClickMs == 0) {
+      return EventoBoton::CLICK_SIMPLE;
+    }
+
+    if (flancoValido && clickPendiente) {
+      clickPendiente = false;
+      return EventoBoton::DOBLE_CLICK;
+    }
+
+    if (flancoValido) {
+      clickPendiente = true;
+      tiempoPrimerClickMs = tiempoActualMs;
+      return EventoBoton::NINGUNO;
+    }
+
+    if (clickPendiente &&
+        (tiempoActualMs - tiempoPrimerClickMs) >= ventanaDobleClickMs) {
+      clickPendiente = false;
+      return EventoBoton::CLICK_SIMPLE;
+    }
+
+    return EventoBoton::NINGUNO;
+  }
+};
