@@ -18,8 +18,9 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [ ] **Parpadeo rápido de LEDs con BLE + WiFi (`setSleep(false)`):** Evaluar mitigaciones para picos de corriente RF en la línea de 3.3 V (capacitor `100–470 µF` entre `3V3` y `GND`, cable USB corto, o reducir potencia TX con `WiFi.setTxPower(WIFI_POWER_11dBm)`).
 - [x] **Limpiar `src/main.cpp`:** Extraído `SistemaRedESP32` en `src/esp32/sistema_red_esp32.h`; `main.cpp` quedó con instanciación, `setup()` y `loop()`.
 - [x] **Simplificar `obtenerNombreEstado()` en `SemaforoLogica`:** Quitado `"(Detenerse)"`, `"(Precaucion)"` y `"(Avanzar)"` (actualizados tests unitarios, integración y Wokwi E2E).
-- [ ] **Agregar `CanalSerial` (`ICanalComandos`):** Implementar un canal serie no bloqueante (`Serial.readStringUntil('\n')` o buffer char por char) y registrarlo en `CanalMultiplexor` para controlar el semáforo por Monitor Serie.
+- [x] **Agregar `CanalSerial` (`ICanalComandos`):** Implementado en `src/esp32/canal_serial.h` (lectura no bloqueante byte a byte + `monitor_echo = yes` en `platformio.ini`) y registrado en `CanalMultiplexor`.
 - [ ] **Push en tiempo real para la Web Local:** Reemplazar el polling cada 1 s en `pagina_web.h` por **SSE (`EventSource`)** o **WebSockets** (o explorar **Web Bluetooth**, que requiere HTTPS).
 - [ ] **Separar orquestación fuera de `SemaforoControlador`:** Evaluar en el futuro dejar `SemaforoControlador` solo con LEDs + `SemaforoLogica`, y mover `Boton`, `ICanalComandos` e `IAlmacenConfig` a un coordinador de aplicación.
 - [ ] **Migrar `EstadoSemaforo` a `enum class : uint8_t`:** Reemplazar el `enum` clásico en `semaforo_estado.h` por `enum class` con un helper de transición para cumplir la regla 11 de `AGENTS.md`.
+- [ ] **Ayuda (`HELP`) y mensajes de error en comandos:** Agregar comando de ayuda listando los comandos disponibles y devolver feedback explícito cuando un comando es inválido o rechazado (Serial/BLE).
 
