@@ -94,8 +94,6 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 ---
 
-> **Nota de ritmo:** A partir de la Sesión 7 se avanza paso a paso, validando la comprensión y el funcionamiento de cada etapa antes de pasar a la siguiente.
-
 ## Sesión 7: Dominio por Comandos y Bluetooth Low Energy (BLE)
 **Objetivo:** Extender el dominio en C++ puro para aceptar comandos externos sin acoplarse al transporte, e implementar un canal BLE GATT compatible con ambas placas.
 

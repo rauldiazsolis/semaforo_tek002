@@ -4,9 +4,10 @@
 1. **Continuidad mínima entre sesiones:** Al iniciar una sesión, leer `docs/PLAN_APRENDIZAJE.md` para retomar exactamente desde el último punto pendiente sin necesidad de reexplicar el contexto.
 2. **Revisión antes de cerrar etapas:** No asumir ni marcar una etapa o sesión como completada (`[x]`) hasta revisarla juntos y recibir confirmación explícita del usuario.
 3. **Consistencia del repositorio:** Antes de cerrar cada paso, verificar que el firmware compila (`pio run`), que los tests pasan (`pio test -e native`) y que `docs/PLAN_APRENDIZAJE.md` refleja el estado real.
-4. **Ritmo incremental y revisión antes de commitear:**
-   - Avanzar una etapa acotada por vez: **diseño → implementación + tests → revisión del usuario → commit**.
-   - Nunca hacer `git commit` automáticamente tras editar; esperar confirmación explícita luego de la revisión.
+4. **Ritmo incremental con 2 cierres e iteraciones explícitas:**
+   - **Fase de Diseño (antes de tocar código):** Al iniciar una etapa o retomar con *"continuemos"*, **está prohibido crear o editar archivos de código** hasta tener el diseño aprobado. Primero resolver dudas e iterar sobre un artefacto `implementation_plan.md` (`RequestFeedback: true`) hasta recibir aprobación explícita.
+   - **Cierre 1 — Técnico (Código + Plan):** Implementar + verificar (`pio test -e native` y `pio run`) e iterar con el usuario sobre la revisión y pruebas. Nunca hacer `git commit` automáticamente; se puede commitear parcialmente si se aprueba una parte, y al aprobarse por completo la etapa se hace el commit junto con la actualización de `docs/PLAN_APRENDIZAJE.md`.
+   - **Cierre 2 — Proceso y Reglas:** Inmediatamente después del Cierre 1, iterar juntos sobre mejoras de proceso/reglas (`AGENTS.md`) y temas postergados (`docs/ANOTACIONES.md`) hasta aprobarlos y commitearlos (si hubo cambios).
    - No adelantarse a agregar abstracciones o funcionalidades (ej. persistencia, refactors amplios) antes de la etapa en que se necesiten.
 5. **Criterio técnico honesto:** Discutir y señalar con franqueza cuando una propuesta tenga un problema técnico o una alternativa más simple, en lugar de aceptarla automáticamente.
 6. **Flujo Git por sesión:** Trabajar cada sesión en su propio branch (`feat/sesion-N-...`) desde `main` y hacer merge local a `main` al cerrar la sesión.
