@@ -99,7 +99,8 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 7: Dominio por Comandos y Bluetooth Low Energy (BLE)
 **Objetivo:** Extender el dominio en C++ puro para aceptar comandos externos sin acoplarse al transporte, e implementar un canal BLE GATT compatible con ambas placas.
 
-- [ ] Diseñar comandos y eventos de dominio en C++ puro (`NEXT`, `SET:<estado>`, `AUTO`, tiempos) con tests unitarios en `native`
+- [x] Diseñar parser estricto (`semaforo_comando.*`) y extraer `EstadoSemaforo` (`semaforo_estado.h`) con tests unitarios en `native`
+- [x] Extender `SemaforoLogica` con comandos (`NEXT`, `SET`, `AUTO`, `TIEMPOS`) y modo automático (`1500/1000/1500 ms`), y separar `BotonDebounce` con click simple y doble click (`25 ms` / `220 ms`)
 - [ ] Integrar recepción de comandos y notificación de cambios en `SemaforoControlador` (tests con mock en `native`)
 - [ ] Implementar adaptador BLE GATT en `src/esp32/` (característica *Write* para comandos y *Notify* para estado actual)
 - [ ] Verificar compilación multi-placa y probar en hardware real con app BLE (ej. *nRF Connect*) sin bloquear el botón físico
