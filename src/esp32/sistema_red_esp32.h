@@ -2,6 +2,7 @@
 
 #include "esp32/almacen_nvs.h"
 #include "esp32/canal_ble.h"
+#include "esp32/canal_serial.h"
 #include "esp32/wifi_esp32.h"
 #include "semaforo/canal_multiplexor.h"
 #include "semaforo/semaforo_controlador.h"
@@ -22,6 +23,7 @@
 class SistemaRedESP32 {
 private:
   CanalBLE canalBle;
+  CanalSerial canalSerial;
   AlmacenNVS almacenNvs;
   HardwareWifiESP32 hardwareWifi;
   WifiGestor wifiGestor;
@@ -53,9 +55,12 @@ private:
     }
   }
 
-  void procesarComandoWifiBle() {
+  void procesarComandoWifiExterno() {
     char buffer[112] = {0};
     bool hayCmd = canalBle.leerComandoWifi(buffer, sizeof(buffer));
+    if (!hayCmd) {
+      hayCmd = canalSerial.leerComandoWifi(buffer, sizeof(buffer));
+    }
     if (!hayCmd) return;
 
     char ssid[33] = {0};
@@ -95,6 +100,7 @@ public:
     canalBle.iniciar();
 
     canalMux.agregar(&canalBle);
+    canalMux.agregar(&canalSerial);
     canalMux.agregar(&servidorWeb);
     controlador.iniciar();
 
@@ -113,7 +119,7 @@ public:
 
   void tick(bool huboLongClick) {
     servidorWeb.tick();
-    procesarComandoWifiBle();
+    procesarComandoWifiExterno();
 
     if (huboLongClick) {
       wifiGestor.alternarModoAP();
