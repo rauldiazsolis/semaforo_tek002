@@ -120,7 +120,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 - [x] Crear serialización de estado y parseo de comandos/configuración en C++ puro con tests en `native`
 - [x] Levantar Web Server HTTP local con endpoints REST (`/api/estado`, `/api/comando`, `/api/config`)
-- [ ] Servir mini interfaz web embebida (HTML/JS ligero) para controlar el semáforo y editar configuración
+- [x] Servir mini interfaz web embebida (HTML/JS ligero) para controlar el semáforo y editar configuración
 - [ ] Habilitar HTTPS con certificado autofirmado (`esp_https_server`), medir consumo de heap/RAM y analizar sus limitaciones en navegadores
 
 ---

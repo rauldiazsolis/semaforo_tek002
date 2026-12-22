@@ -1,5 +1,6 @@
 #pragma once
 
+#include "esp32/pagina_web.h"
 #include "semaforo/semaforo_canal.h"
 #include "semaforo/semaforo_comando.h"
 #include "semaforo/semaforo_config.h"
@@ -27,7 +28,7 @@ private:
   }
 
   void manejarGetRaiz() {
-    server.send(200, "text/plain", "Semaforo TEK-002 API");
+    server.send_P(200, "text/html; charset=utf-8", PAGINA_WEB_HTML);
   }
 
   void manejarGetEstado() {
