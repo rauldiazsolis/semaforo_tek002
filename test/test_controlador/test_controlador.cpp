@@ -1,6 +1,7 @@
 #include "almacen_mock.h"
 #include "canal_mock.h"
 #include "hardware_mock.h"
+#include "semaforo/canal_multiplexor.h"
 #include "semaforo/semaforo_controlador.h"
 #include "semaforo/semaforo_logica.h"
 #ifdef ARDUINO
@@ -267,6 +268,39 @@ void test_controlador_guarda_solo_acciones_explicitas_no_ticks_auto(void) {
   TEST_ASSERT_EQUAL(2, almacen.vecesGuardado);
 }
 
+void test_multiplexor_lee_y_notifica_multiples_canales(void) {
+  HardwareMock mock;
+  CanalComandosMock canalBle;
+  CanalComandosMock canalWeb;
+  CanalMultiplexor mux;
+  TEST_ASSERT_TRUE(mux.agregar(&canalBle));
+  TEST_ASSERT_TRUE(mux.agregar(&canalWeb));
+  TEST_ASSERT_FALSE(mux.agregar(nullptr));
+
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50, &mux);
+
+  controlador.iniciar();
+  TEST_ASSERT_EQUAL(1, canalBle.vecesNotificado);
+  TEST_ASSERT_EQUAL(1, canalWeb.vecesNotificado);
+
+  // Ambos canales encolan comando: primero atiende canalBle, luego canalWeb
+  canalBle.encolarComando("SET:VERDE");
+  canalWeb.encolarComando("SET:AMARILLO");
+
+  mock.tiempoMs = 100;
+  controlador.tick();
+  TEST_ASSERT_TRUE(mock.ledVerde);
+  TEST_ASSERT_EQUAL(VERDE, canalBle.ultimoEstadoNotificado);
+  TEST_ASSERT_EQUAL(VERDE, canalWeb.ultimoEstadoNotificado);
+
+  mock.tiempoMs = 200;
+  controlador.tick();
+  TEST_ASSERT_TRUE(mock.ledAmarillo);
+  TEST_ASSERT_EQUAL(AMARILLO, canalBle.ultimoEstadoNotificado);
+  TEST_ASSERT_EQUAL(AMARILLO, canalWeb.ultimoEstadoNotificado);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
@@ -278,6 +312,7 @@ int runControladorTests(void) {
   RUN_TEST(test_controlador_ignora_comando_externo_invalido);
   RUN_TEST(test_controlador_restaura_config_al_iniciar);
   RUN_TEST(test_controlador_guarda_solo_acciones_explicitas_no_ticks_auto);
+  RUN_TEST(test_multiplexor_lee_y_notifica_multiples_canales);
   return UNITY_END();
 }
 
