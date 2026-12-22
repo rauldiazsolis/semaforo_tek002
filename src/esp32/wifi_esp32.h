@@ -8,6 +8,7 @@ class HardwareWifiESP32 : public IHardwareWifi {
 public:
   void iniciarSTA(const char *ssid, const char *password) override {
     WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);
     WiFi.begin(ssid, password);
   }
 

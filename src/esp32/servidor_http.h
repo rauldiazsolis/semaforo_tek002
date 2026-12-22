@@ -1,0 +1,138 @@
+#pragma once
+
+#include "semaforo/semaforo_canal.h"
+#include "semaforo/semaforo_comando.h"
+#include "semaforo/semaforo_config.h"
+#include "web/web_protocolo.h"
+#include "wifi/wifi_gestor.h"
+#include <WebServer.h>
+#include <cstdio>
+#include <cstring>
+
+class ServidorHttpESP32 : public ICanalComandos {
+private:
+  WebServer server;
+  IAlmacenConfig &almacen;
+  WifiGestor &wifi;
+
+  EstadoSemaforo estadoActual = ROJO;
+  bool modoAutoActual = false;
+  char comandoPendiente[48] = {0};
+  bool hayComando = false;
+
+  void encolarComando(const char *texto) {
+    std::strncpy(comandoPendiente, texto, sizeof(comandoPendiente) - 1);
+    comandoPendiente[sizeof(comandoPendiente) - 1] = '\0';
+    hayComando = true;
+  }
+
+  void manejarGetRaiz() {
+    server.send(200, "text/plain", "Semaforo TEK-002 API");
+  }
+
+  void manejarGetEstado() {
+    ConfigSemaforo cfg;
+    almacen.cargar(cfg);
+
+    char json[200] = {0};
+    bool ok = serializarEstadoJson(
+        json, sizeof(json), estadoActual, modoAutoActual, cfg.tiempoRojoMs,
+        cfg.tiempoAmarilloMs, cfg.tiempoVerdeMs, wifi.obtenerEstado());
+    if (!ok) {
+      server.send(500, "application/json", "{\"ok\":false}");
+      return;
+    }
+    server.send(200, "application/json", json);
+  }
+
+  void manejarPostComando() {
+    String cuerpo = server.arg("plain");
+    if (cuerpo.length() == 0 && server.hasArg("cmd")) {
+      cuerpo = server.arg("cmd");
+    }
+
+    ComandoSemaforo cmd = parsearComando(cuerpo.c_str());
+    if (cmd.tipo == TipoComando::INVALIDO) {
+      server.send(400, "application/json", "{\"ok\":false}");
+      return;
+    }
+
+    encolarComando(cuerpo.c_str());
+    server.send(200, "application/json", "{\"ok\":true}");
+  }
+
+  void manejarGetConfig() {
+    ConfigSemaforo cfg;
+    almacen.cargar(cfg);
+
+    char json[160] = {0};
+    if (!serializarConfigJson(json, sizeof(json), cfg)) {
+      server.send(500, "application/json", "{\"ok\":false}");
+      return;
+    }
+    server.send(200, "application/json", json);
+  }
+
+  void manejarPostConfig() {
+    String rojo = server.arg("rojo");
+    String amarillo = server.arg("amarillo");
+    String verde = server.arg("verde");
+    String ssid = server.arg("ssid");
+    String pass = server.arg("password");
+
+    ConfigSemaforo cfg;
+    almacen.cargar(cfg);
+
+    bool cambioWifi = false;
+    bool ok = validarYAplicarConfigWeb(rojo.c_str(), amarillo.c_str(),
+                                       verde.c_str(), ssid.c_str(),
+                                       pass.c_str(), cfg, cambioWifi);
+    if (!ok) {
+      server.send(400, "application/json", "{\"ok\":false}");
+      return;
+    }
+
+    almacen.guardar(cfg);
+    char cmdTiempos[48] = {0};
+    std::snprintf(cmdTiempos, sizeof(cmdTiempos), "TIEMPOS:%lu,%lu,%lu",
+                  cfg.tiempoRojoMs, cfg.tiempoAmarilloMs, cfg.tiempoVerdeMs);
+    encolarComando(cmdTiempos);
+
+    server.send(200, "application/json", "{\"ok\":true}");
+
+    if (cambioWifi) {
+      wifi.iniciar(cfg.ssid, cfg.password);
+    }
+  }
+
+public:
+  ServidorHttpESP32(uint16_t puerto, IAlmacenConfig &almacenConfig,
+                    WifiGestor &wifiGestor)
+      : server(puerto), almacen(almacenConfig), wifi(wifiGestor) {}
+
+  void iniciar() {
+    server.on("/", HTTP_GET, [this]() { manejarGetRaiz(); });
+    server.on("/favicon.ico", HTTP_GET, [this]() { server.send(204); });
+    server.on("/api/estado", HTTP_GET, [this]() { manejarGetEstado(); });
+    server.on("/api/comando", HTTP_POST, [this]() { manejarPostComando(); });
+    server.on("/api/config", HTTP_GET, [this]() { manejarGetConfig(); });
+    server.on("/api/config", HTTP_POST, [this]() { manejarPostConfig(); });
+    server.begin();
+  }
+
+  void tick() { server.handleClient(); }
+
+  bool leerComando(char *buffer, std::size_t maxLen) override {
+    if (!hayComando || buffer == nullptr || maxLen == 0) return false;
+    std::strncpy(buffer, comandoPendiente, maxLen - 1);
+    buffer[maxLen - 1] = '\0';
+    hayComando = false;
+    return true;
+  }
+
+  void notificarEstado(EstadoSemaforo estado, bool modoAuto) override {
+    estadoActual = estado;
+    modoAutoActual = modoAuto;
+  }
+};
+
