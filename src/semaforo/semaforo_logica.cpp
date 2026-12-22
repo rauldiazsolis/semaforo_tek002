@@ -81,3 +81,21 @@ SemaforoLogica::obtenerTiempoEstadoMs(EstadoSemaforo estado) const {
     return tiempoRojoMs;
   }
 }
+
+void SemaforoLogica::aplicarConfiguracion(const ConfigSemaforo &cfg) {
+  if (!cfg.esValida()) return;
+  estadoActual = cfg.estado;
+  modoAuto = cfg.modoAuto;
+  tiempoRojoMs = cfg.tiempoRojoMs;
+  tiempoAmarilloMs = cfg.tiempoAmarilloMs;
+  tiempoVerdeMs = cfg.tiempoVerdeMs;
+  ultimoCambioEstadoMs = 0;
+}
+
+void SemaforoLogica::exportarConfiguracion(ConfigSemaforo &cfg) const {
+  cfg.estado = estadoActual;
+  cfg.modoAuto = modoAuto;
+  cfg.tiempoRojoMs = tiempoRojoMs;
+  cfg.tiempoAmarilloMs = tiempoAmarilloMs;
+  cfg.tiempoVerdeMs = tiempoVerdeMs;
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "semaforo_comando.h"
+#include "semaforo_config.h"
 #include "semaforo_estado.h"
 
 class SemaforoLogica {
@@ -28,4 +29,7 @@ public:
   const char *obtenerNombreEstado() const;
   bool esModoAuto() const;
   unsigned long obtenerTiempoEstadoMs(EstadoSemaforo estado) const;
+
+  void aplicarConfiguracion(const ConfigSemaforo &cfg);
+  void exportarConfiguracion(ConfigSemaforo &cfg) const;
 };

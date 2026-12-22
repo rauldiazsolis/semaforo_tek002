@@ -1,3 +1,4 @@
+#include "almacen_mock.h"
 #include "canal_mock.h"
 #include "hardware_mock.h"
 #include "semaforo/semaforo_controlador.h"
@@ -217,6 +218,55 @@ void test_controlador_ignora_comando_externo_invalido(void) {
   TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
 }
 
+void test_controlador_restaura_config_al_iniciar(void) {
+  HardwareMock mock;
+  CanalComandosMock canal;
+  AlmacenMock almacen;
+  almacen.tieneDatosPrevios = true;
+  almacen.guardado.estado = VERDE;
+  almacen.guardado.tiempoVerdeMs = 2200;
+
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50, &canal, &almacen);
+
+  controlador.iniciar();
+
+  TEST_ASSERT_EQUAL(1, almacen.vecesCargado);
+  TEST_ASSERT_FALSE(mock.ledRojo);
+  TEST_ASSERT_FALSE(mock.ledAmarillo);
+  TEST_ASSERT_TRUE(mock.ledVerde);
+  TEST_ASSERT_EQUAL(VERDE, canal.ultimoEstadoNotificado);
+  TEST_ASSERT_EQUAL_UINT32(2200, logica.obtenerTiempoEstadoMs(VERDE));
+}
+
+void test_controlador_guarda_solo_acciones_explicitas_no_ticks_auto(void) {
+  HardwareMock mock;
+  CanalComandosMock canal;
+  AlmacenMock almacen;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50, &canal, &almacen);
+
+  controlador.iniciar();
+  TEST_ASSERT_EQUAL(0, almacen.vecesGuardado);
+
+  // Configurar tiempos y activar AUTO:1 -> 2 acciones explícitas -> 2 guardados
+  canal.encolarComando("TIEMPOS:500,200,500");
+  mock.tiempoMs = 100;
+  controlador.tick();
+
+  canal.encolarComando("AUTO:1");
+  mock.tiempoMs = 200;
+  controlador.tick();
+  TEST_ASSERT_EQUAL(2, almacen.vecesGuardado);
+  TEST_ASSERT_TRUE(almacen.guardado.modoAuto);
+
+  // Avance automático por tiempo (t=700 -> AMARILLO) NO debe escribir en Flash
+  mock.tiempoMs = 700;
+  controlador.tick();
+  TEST_ASSERT_TRUE(mock.ledAmarillo);
+  TEST_ASSERT_EQUAL(2, almacen.vecesGuardado);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
@@ -226,6 +276,8 @@ int runControladorTests(void) {
   RUN_TEST(test_controlador_ejecuta_comando_externo_set_y_notifica);
   RUN_TEST(test_controlador_comando_auto_notifica_cambio_de_modo);
   RUN_TEST(test_controlador_ignora_comando_externo_invalido);
+  RUN_TEST(test_controlador_restaura_config_al_iniciar);
+  RUN_TEST(test_controlador_guarda_solo_acciones_explicitas_no_ticks_auto);
   return UNITY_END();
 }
 

@@ -62,11 +62,36 @@ void test_modo_auto_avanza_segun_tiempos_configurados(void) {
   TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
 }
 
+void test_aplica_y_exporta_configuracion_sin_pisar_wifi(void) {
+  SemaforoLogica semaforo;
+  ConfigSemaforo cfg;
+  cfg.establecerWifi("MiRed", "Clave");
+  cfg.estado = VERDE;
+  cfg.modoAuto = true;
+  cfg.tiempoRojoMs = 2000;
+  cfg.tiempoAmarilloMs = 800;
+  cfg.tiempoVerdeMs = 2500;
+
+  semaforo.aplicarConfiguracion(cfg);
+  TEST_ASSERT_EQUAL(VERDE, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.esModoAuto());
+  TEST_ASSERT_EQUAL_UINT32(2500, semaforo.obtenerTiempoEstadoMs(VERDE));
+
+  semaforo.ejecutarComando(parsearComando("SET:AMARILLO"), 100);
+  semaforo.exportarConfiguracion(cfg);
+
+  TEST_ASSERT_EQUAL(AMARILLO, cfg.estado);
+  TEST_ASSERT_FALSE(cfg.modoAuto);
+  TEST_ASSERT_EQUAL_STRING("MiRed", cfg.ssid);
+  TEST_ASSERT_EQUAL_STRING("Clave", cfg.password);
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_estado_inicial_es_rojo_y_manual);
   RUN_TEST(test_comando_next_y_set_fijan_estado_y_desactivan_auto);
   RUN_TEST(test_modo_auto_avanza_segun_tiempos_configurados);
+  RUN_TEST(test_aplica_y_exporta_configuracion_sin_pisar_wifi);
   return UNITY_END();
 }
 
