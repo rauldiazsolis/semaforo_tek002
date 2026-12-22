@@ -19,4 +19,5 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [ ] **Limpiar `src/main.cpp`:** Dejar en `main.cpp` solo instanciación, `setup()` y `loop()`, moviendo `procesarComandoWifiBle()` e `imprimirEstadoWifi()` a un coordinador o adaptador dedicado.
 - [ ] **Simplificar `obtenerNombreEstado()` en `SemaforoLogica`:** Quitar las descripciones entre paréntesis (`"(Detenerse)"`, `"(Precaucion)"`, `"(Avanzar)"`) porque son innecesarias y se confunden con comandos *(requiere actualizar también los tests unitarios y los `.yaml` E2E de Wokwi)*.
 - [ ] **Agregar `CanalSerial` (`ICanalComandos`):** Implementar un canal serie no bloqueante (`Serial.readStringUntil('\n')` o buffer char por char) y registrarlo en `CanalMultiplexor` para controlar el semáforo por Monitor Serie.
+- [ ] **Push en tiempo real para la Web Local:** Reemplazar el polling cada 1 s en `pagina_web.h` por **SSE (`EventSource`)** o **WebSockets** (o explorar **Web Bluetooth**, que requiere HTTPS).
 
