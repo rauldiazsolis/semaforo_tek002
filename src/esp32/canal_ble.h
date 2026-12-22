@@ -20,6 +20,8 @@ private:
   portMUX_TYPE mux;
   char comandoPendiente[48];
   bool hayComando;
+  char comandoWifiPendiente[112];
+  bool hayComandoWifi;
 
   static const char *nombreCortoEstado(EstadoSemaforo estado) {
     switch (estado) {
@@ -37,7 +39,8 @@ private:
 public:
   CanalBLE(const char *nombre = "Semaforo-TEK002")
       : nombreDispositivo(nombre), mux(portMUX_INITIALIZER_UNLOCKED),
-        comandoPendiente{0}, hayComando(false) {}
+        comandoPendiente{0}, hayComando(false), comandoWifiPendiente{0},
+        hayComandoWifi(false) {}
 
   void iniciar() {
     BTStatus st = BLE.begin(nombreDispositivo);
@@ -61,13 +64,21 @@ public:
       const uint8_t *data = chr.getValue(&len);
       if (data == nullptr || len == 0) return;
 
-      size_t maxCopia = sizeof(comandoPendiente) - 1;
+      bool esComandoWifi = len >= 5 && std::memcmp(data, "WIFI:", 5) == 0;
+      char *destino = esComandoWifi ? comandoWifiPendiente : comandoPendiente;
+      size_t maxCopia = (esComandoWifi ? sizeof(comandoWifiPendiente)
+                                       : sizeof(comandoPendiente)) -
+                        1;
       if (len > maxCopia) len = maxCopia;
 
       portENTER_CRITICAL(&mux);
-      std::memcpy(comandoPendiente, data, len);
-      comandoPendiente[len] = '\0';
-      hayComando = true;
+      std::memcpy(destino, data, len);
+      destino[len] = '\0';
+      if (esComandoWifi) {
+        hayComandoWifi = true;
+      } else {
+        hayComando = true;
+      }
       portEXIT_CRITICAL(&mux);
     });
 
@@ -97,6 +108,21 @@ public:
     std::strncpy(buffer, comandoPendiente, maxLen - 1);
     buffer[maxLen - 1] = '\0';
     hayComando = false;
+    portEXIT_CRITICAL(&mux);
+    return true;
+  }
+
+  bool leerComandoWifi(char *buffer, std::size_t maxLen) {
+    if (buffer == nullptr || maxLen == 0) return false;
+
+    portENTER_CRITICAL(&mux);
+    if (!hayComandoWifi) {
+      portEXIT_CRITICAL(&mux);
+      return false;
+    }
+    std::strncpy(buffer, comandoWifiPendiente, maxLen - 1);
+    buffer[maxLen - 1] = '\0';
+    hayComandoWifi = false;
     portEXIT_CRITICAL(&mux);
     return true;
   }

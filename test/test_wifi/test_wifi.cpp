@@ -1,3 +1,4 @@
+#include "wifi/wifi_comando.h"
 #include "wifi/wifi_gestor.h"
 #ifdef ARDUINO
 #include <Arduino.h>
@@ -102,12 +103,43 @@ void test_wifi_desconexion_reintenta_sta(void) {
   TEST_ASSERT_EQUAL(2, mock.vecesInicioSTA);
 }
 
+void test_parsear_comando_wifi_valido_y_red_abierta(void) {
+  char ssid[33] = {0};
+  char pass[65] = {0};
+
+  TEST_ASSERT_TRUE(
+      parsearComandoWifi("WIFI:MiCasa,Clave123", ssid, sizeof(ssid), pass,
+                         sizeof(pass)));
+  TEST_ASSERT_EQUAL_STRING("MiCasa", ssid);
+  TEST_ASSERT_EQUAL_STRING("Clave123", pass);
+
+  TEST_ASSERT_TRUE(
+      parsearComandoWifi("WIFI:RedAbierta,", ssid, sizeof(ssid), pass,
+                         sizeof(pass)));
+  TEST_ASSERT_EQUAL_STRING("RedAbierta", ssid);
+  TEST_ASSERT_EQUAL_STRING("", pass);
+}
+
+void test_parsear_comando_wifi_rechaza_formatos_invalidos(void) {
+  char ssid[33] = {0};
+  char pass[65] = {0};
+
+  TEST_ASSERT_FALSE(parsearComandoWifi(nullptr, ssid, sizeof(ssid), pass, sizeof(pass)));
+  TEST_ASSERT_FALSE(parsearComandoWifi("wifi:MiRed,123", ssid, sizeof(ssid), pass, sizeof(pass)));
+  TEST_ASSERT_FALSE(parsearComandoWifi("WIFI:SinComa", ssid, sizeof(ssid), pass, sizeof(pass)));
+  TEST_ASSERT_FALSE(parsearComandoWifi("WIFI:,Clave", ssid, sizeof(ssid), pass, sizeof(pass)));
+  TEST_ASSERT_FALSE(parsearComandoWifi("WIFI:123456789012345678901234567890123,Clave",
+                                       ssid, sizeof(ssid), pass, sizeof(pass)));
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_wifi_sin_credenciales_arranca_en_modo_ap);
   RUN_TEST(test_wifi_conecta_sta_antes_del_timeout);
   RUN_TEST(test_wifi_timeout_pasa_a_modo_ap);
   RUN_TEST(test_wifi_desconexion_reintenta_sta);
+  RUN_TEST(test_parsear_comando_wifi_valido_y_red_abierta);
+  RUN_TEST(test_parsear_comando_wifi_rechaza_formatos_invalidos);
   return UNITY_END();
 }
 

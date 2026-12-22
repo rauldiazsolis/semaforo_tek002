@@ -23,7 +23,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
 - [ ] **Sesión 6:** Variante Multi-Placa (`ESP32-C3 SuperMini`)
 - [x] **Sesión 7:** Dominio por Comandos y Bluetooth Low Energy (BLE)
-- [ ] **Sesión 8:** WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
+- [x] **Sesión 8:** WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
 - [ ] **Sesión 9:** Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
 - [ ] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
 
@@ -112,8 +112,8 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 - [x] Implementar módulo de persistencia en NVS (`Preferences`) para credenciales WiFi y tiempos del semáforo e integrarlo en arranque y cambios explícitos
 - [x] Diseñar máquina de estados WiFi no bloqueante (intento STA → fallback a modo AP `Semaforo-Setup`) con adaptador `HardwareWifiESP32` y tests en `native`
-- [ ] Conectar `WifiGestor` en `main.cpp` y permitir configurar credenciales WiFi por BLE (y/o Serial) persistiendo en NVS
-- [ ] Validar en placa física reconexión automática, fallback a AP y convivencia con el botón físico y BLE
+- [x] Conectar `WifiGestor` en `main.cpp` y permitir configurar credenciales WiFi por BLE (y/o Serial) persistiendo en NVS
+- [x] Validar en placa física reconexión automática, fallback a AP y convivencia con el botón físico y BLE
 
 ---
 
