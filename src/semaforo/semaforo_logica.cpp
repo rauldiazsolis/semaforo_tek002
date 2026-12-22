@@ -1,47 +1,22 @@
 #include "semaforo_logica.h"
 
-SemaforoLogica::SemaforoLogica(unsigned long debounceMs)
-    : estadoActual(ROJO), estadoBotonEstable(1), // HIGH en reposo
-      ultimaLectura(1), ultimoTiempoCambio(0), tiempoDebounce(debounceMs),
-      modoAuto(false), tiempoRojoMs(3000), tiempoAmarilloMs(1000),
-      tiempoVerdeMs(3000), ultimoCambioEstadoMs(0) {}
+SemaforoLogica::SemaforoLogica()
+    : estadoActual(ROJO), modoAuto(false), tiempoRojoMs(3000),
+      tiempoAmarilloMs(1000), tiempoVerdeMs(3000), ultimoCambioEstadoMs(0) {}
 
 void SemaforoLogica::avanzarEstado(unsigned long tiempoActualMs) {
   estadoActual = static_cast<EstadoSemaforo>((estadoActual + 1) % 3);
   ultimoCambioEstadoMs = tiempoActualMs;
 }
 
-bool SemaforoLogica::actualizar(int lecturaBoton,
-                                unsigned long tiempoActualMs) {
-  bool huboCambio = false;
-
-  if (lecturaBoton != ultimaLectura) {
-    ultimoTiempoCambio = tiempoActualMs;
-  }
-
-  if ((tiempoActualMs - ultimoTiempoCambio) > tiempoDebounce &&
-      lecturaBoton != estadoBotonEstable) {
-    estadoBotonEstable = lecturaBoton;
-
-    // Flanco descendente válido (presionado = 0 / LOW)
-    if (estadoBotonEstable == 0) {
-      modoAuto = false;
-      avanzarEstado(tiempoActualMs);
-      huboCambio = true;
-    }
-  }
-
-  ultimaLectura = lecturaBoton;
-
-  if (huboCambio || !modoAuto) return huboCambio;
+bool SemaforoLogica::actualizar(unsigned long tiempoActualMs) {
+  if (!modoAuto) return false;
 
   unsigned long duracionMs = obtenerTiempoEstadoMs(estadoActual);
-  if ((tiempoActualMs - ultimoCambioEstadoMs) >= duracionMs) {
-    avanzarEstado(tiempoActualMs);
-    return true;
-  }
+  if ((tiempoActualMs - ultimoCambioEstadoMs) < duracionMs) return false;
 
-  return false;
+  avanzarEstado(tiempoActualMs);
+  return true;
 }
 
 bool SemaforoLogica::ejecutarComando(const ComandoSemaforo &cmd,

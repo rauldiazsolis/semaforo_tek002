@@ -6,11 +6,6 @@
 class SemaforoLogica {
 private:
   EstadoSemaforo estadoActual;
-  int estadoBotonEstable;
-  int ultimaLectura;
-  unsigned long ultimoTiempoCambio;
-  unsigned long tiempoDebounce;
-
   bool modoAuto;
   unsigned long tiempoRojoMs;
   unsigned long tiempoAmarilloMs;
@@ -20,12 +15,11 @@ private:
   void avanzarEstado(unsigned long tiempoActualMs);
 
 public:
-  SemaforoLogica(unsigned long debounceMs = 50);
+  SemaforoLogica();
 
-  // Procesa la lectura del botón (0 = presionado/LOW, 1 = suelto/HIGH) y el
-  // tiempo actual (incluye el avance en modo automático).
-  // Devuelve true si hubo un cambio de color válido.
-  bool actualizar(int lecturaBoton, unsigned long tiempoActualMs);
+  // Avanza el ciclo si el modo automático está activo y se cumplió el tiempo.
+  // Devuelve true si cambió el color del semáforo.
+  bool actualizar(unsigned long tiempoActualMs);
 
   // Ejecuta un comando externo. Devuelve true si cambió el color del semáforo.
   bool ejecutarComando(const ComandoSemaforo &cmd, unsigned long tiempoActualMs);

@@ -11,8 +11,8 @@ void tearDown(void) {}
 
 void test_controlador_inicia_en_rojo(void) {
   HardwareMock mock;
-  SemaforoLogica logica(50);
-  SemaforoControlador controlador(mock, logica);
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50);
 
   controlador.iniciar();
 
@@ -26,8 +26,8 @@ void test_controlador_inicia_en_rojo(void) {
 
 void test_controlador_ignora_ruido_sin_reaplicar_salidas(void) {
   HardwareMock mock;
-  SemaforoLogica logica(50);
-  SemaforoControlador controlador(mock, logica);
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50);
 
   controlador.iniciar();
 
@@ -54,8 +54,8 @@ void test_controlador_ignora_ruido_sin_reaplicar_salidas(void) {
 
 void test_controlador_ciclo_completo_con_mock(void) {
   HardwareMock mock;
-  SemaforoLogica logica(50);
-  SemaforoControlador controlador(mock, logica);
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica, 50);
 
   controlador.iniciar();
 

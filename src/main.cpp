@@ -5,8 +5,8 @@
 #include <Arduino.h>
 
 HardwareESP32 hardware(PIN_ROJO, PIN_AMARILLO, PIN_VERDE, PIN_BOTON);
-SemaforoLogica semaforo(50); // 50 ms de debounce
-SemaforoControlador controlador(hardware, semaforo);
+SemaforoLogica semaforo;
+SemaforoControlador controlador(hardware, semaforo, 50); // 50 ms de debounce
 
 void setup() {
   hardware.configurarPines();

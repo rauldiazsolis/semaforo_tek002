@@ -1,8 +1,9 @@
 #include "semaforo_controlador.h"
 
 SemaforoControlador::SemaforoControlador(IHardwareSemaforo &hardware,
-                                         SemaforoLogica &logicaSemaforo)
-    : hw(hardware), logica(logicaSemaforo) {}
+                                         SemaforoLogica &logicaSemaforo,
+                                         unsigned long debounceMs)
+    : hw(hardware), logica(logicaSemaforo), boton(debounceMs) {}
 
 void SemaforoControlador::aplicarEstadoActual() {
   EstadoSemaforo est = logica.obtenerEstado();
@@ -17,12 +18,18 @@ void SemaforoControlador::tick() {
   int lectura = hw.leerBoton();
   unsigned long ahoraMs = hw.tiempoActualMs();
 
-  // 2. Actualizar la lógica de estados
-  bool huboCambio = logica.actualizar(lectura, ahoraMs);
+  // 2. Actualizar entradas y lógica de estados
+  bool huboCambio = false;
+  if (boton.actualizar(lectura, ahoraMs)) {
+    ComandoSemaforo cmd;
+    cmd.tipo = TipoComando::SIGUIENTE;
+    huboCambio = logica.ejecutarComando(cmd, ahoraMs);
+  } else {
+    huboCambio = logica.actualizar(ahoraMs);
+  }
 
   // 3. Aplicar salidas al hardware si hubo transición
   if (huboCambio) {
     aplicarEstadoActual();
   }
 }
-
