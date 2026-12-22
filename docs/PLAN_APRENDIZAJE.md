@@ -22,7 +22,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
 - [x] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
 - [ ] **Sesión 6:** Variante Multi-Placa (`ESP32-C3 SuperMini`)
-- [ ] **Sesión 7:** Dominio por Comandos y Bluetooth Low Energy (BLE)
+- [x] **Sesión 7:** Dominio por Comandos y Bluetooth Low Energy (BLE)
 - [ ] **Sesión 8:** WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
 - [ ] **Sesión 9:** Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
 - [ ] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
@@ -101,9 +101,9 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 - [x] Diseñar parser estricto (`semaforo_comando.*`) y extraer `EstadoSemaforo` (`semaforo_estado.h`) con tests unitarios en `native`
 - [x] Extender `SemaforoLogica` con comandos (`NEXT`, `SET`, `AUTO`, `TIEMPOS`) y modo automático (`1500/1000/1500 ms`), y separar `BotonDebounce` con click simple y doble click (`25 ms` / `220 ms`)
-- [ ] Integrar recepción de comandos y notificación de cambios en `SemaforoControlador` (tests con mock en `native`)
-- [ ] Implementar adaptador BLE GATT en `src/esp32/` (característica *Write* para comandos y *Notify* para estado actual)
-- [ ] Verificar compilación multi-placa y probar en hardware real con app BLE (ej. *nRF Connect*) sin bloquear el botón físico
+- [x] Integrar recepción de comandos y notificación de cambios en `SemaforoControlador` (tests con mock en `native`)
+- [x] Implementar adaptador BLE GATT en `src/esp32/` (característica *Write* para comandos y *Notify* para estado actual)
+- [x] Verificar compilación multi-placa y probar en hardware real con app BLE (ej. *nRF Connect*) sin bloquear el botón físico
 
 ---
 

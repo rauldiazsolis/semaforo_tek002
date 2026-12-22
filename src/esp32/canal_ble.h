@@ -1,0 +1,114 @@
+#pragma once
+
+#include "semaforo/semaforo_canal.h"
+#include <Arduino.h>
+#include <BLE.h>
+#include <cstdio>
+#include <cstring>
+
+class CanalBLE : public ICanalComandos {
+private:
+  static constexpr const char *SERVICE_UUID =
+      "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+  static constexpr const char *CHAR_COMANDO_UUID =
+      "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+  static constexpr const char *CHAR_ESTADO_UUID =
+      "beb5483f-36e1-4688-b7f5-ea07361b26a8";
+
+  const char *nombreDispositivo;
+  BLECharacteristic charEstado;
+  portMUX_TYPE mux;
+  char comandoPendiente[48];
+  bool hayComando;
+
+  static const char *nombreCortoEstado(EstadoSemaforo estado) {
+    switch (estado) {
+    case ROJO:
+      return "ROJO";
+    case AMARILLO:
+      return "AMARILLO";
+    case VERDE:
+      return "VERDE";
+    default:
+      return "DESCONOCIDO";
+    }
+  }
+
+public:
+  CanalBLE(const char *nombre = "Semaforo-TEK002")
+      : nombreDispositivo(nombre), mux(portMUX_INITIALIZER_UNLOCKED),
+        comandoPendiente{0}, hayComando(false) {}
+
+  void iniciar() {
+    BTStatus st = BLE.begin(nombreDispositivo);
+    if (!st) {
+      Serial.print("BLE.begin error: ");
+      Serial.println(st.toString());
+      return;
+    }
+
+    BLEServer servidor = BLE.createServer();
+    servidor.advertiseOnDisconnect(true);
+
+    BLEService servicio = servidor.createService(BLEUUID(SERVICE_UUID));
+
+    BLECharacteristic charComando = servicio.createCharacteristic(
+        BLEUUID(CHAR_COMANDO_UUID), BLEProperty::Write | BLEProperty::WriteNR,
+        BLEPermission::WriteOpen);
+
+    charComando.onWrite([this](BLECharacteristic &chr, const BLEConnInfo &conn) {
+      size_t len = 0;
+      const uint8_t *data = chr.getValue(&len);
+      if (data == nullptr || len == 0) return;
+
+      size_t maxCopia = sizeof(comandoPendiente) - 1;
+      if (len > maxCopia) len = maxCopia;
+
+      portENTER_CRITICAL(&mux);
+      std::memcpy(comandoPendiente, data, len);
+      comandoPendiente[len] = '\0';
+      hayComando = true;
+      portEXIT_CRITICAL(&mux);
+    });
+
+    charEstado = servicio.createCharacteristic(
+        BLEUUID(CHAR_ESTADO_UUID), BLEProperty::Read | BLEProperty::Notify,
+        BLEPermission::ReadOpen);
+
+    servidor.start();
+
+    BLEAdvertising advertising = BLE.getAdvertising();
+    advertising.setName(nombreDispositivo);
+    advertising.addServiceUUID(BLEUUID(SERVICE_UUID));
+    advertising.setScanResponse(true);
+    st = advertising.start();
+    Serial.print("BLE advertising: ");
+    Serial.println(st ? "OK" : st.toString());
+  }
+
+  bool leerComando(char *buffer, std::size_t maxLen) override {
+    if (buffer == nullptr || maxLen == 0) return false;
+
+    portENTER_CRITICAL(&mux);
+    if (!hayComando) {
+      portEXIT_CRITICAL(&mux);
+      return false;
+    }
+    std::strncpy(buffer, comandoPendiente, maxLen - 1);
+    buffer[maxLen - 1] = '\0';
+    hayComando = false;
+    portEXIT_CRITICAL(&mux);
+    return true;
+  }
+
+  void notificarEstado(EstadoSemaforo estado, bool modoAuto) override {
+    if (!charEstado) return;
+
+    char texto[24];
+    std::snprintf(texto, sizeof(texto), "%s|%s", nombreCortoEstado(estado),
+                  modoAuto ? "AUTO" : "MANUAL");
+    charEstado.setValue(reinterpret_cast<const uint8_t *>(texto),
+                        std::strlen(texto));
+    charEstado.notify();
+  }
+};
