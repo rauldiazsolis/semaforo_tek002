@@ -16,8 +16,9 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [x] **Canal multiplexor (`canal_multiplexor.h`):** Combinar múltiples `ICanalComandos` (ej. `CanalBLE` + `CanalWeb` + `CanalMQTT`) bajo una sola interfaz para que `SemaforoControlador` no necesite cambios al sumar canales.
 - [ ] **Autenticación en la Web Local:** Evaluar proteger `/api/comando` y `/api/config` con usuario/clave HTTP o token cuando la web salga de pruebas locales.
 - [ ] **Parpadeo rápido de LEDs con BLE + WiFi (`setSleep(false)`):** Evaluar mitigaciones para picos de corriente RF en la línea de 3.3 V (capacitor `100–470 µF` entre `3V3` y `GND`, cable USB corto, o reducir potencia TX con `WiFi.setTxPower(WIFI_POWER_11dBm)`).
-- [ ] **Limpiar `src/main.cpp`:** Dejar en `main.cpp` solo instanciación, `setup()` y `loop()`, moviendo `procesarComandoWifiBle()` e `imprimirEstadoWifi()` a un coordinador o adaptador dedicado.
+- [x] **Limpiar `src/main.cpp`:** Extraído `SistemaRedESP32` en `src/esp32/sistema_red_esp32.h`; `main.cpp` quedó con instanciación, `setup()` y `loop()`.
 - [ ] **Simplificar `obtenerNombreEstado()` en `SemaforoLogica`:** Quitar las descripciones entre paréntesis (`"(Detenerse)"`, `"(Precaucion)"`, `"(Avanzar)"`) porque son innecesarias y se confunden con comandos *(requiere actualizar también los tests unitarios y los `.yaml` E2E de Wokwi)*.
 - [ ] **Agregar `CanalSerial` (`ICanalComandos`):** Implementar un canal serie no bloqueante (`Serial.readStringUntil('\n')` o buffer char por char) y registrarlo en `CanalMultiplexor` para controlar el semáforo por Monitor Serie.
 - [ ] **Push en tiempo real para la Web Local:** Reemplazar el polling cada 1 s en `pagina_web.h` por **SSE (`EventSource`)** o **WebSockets** (o explorar **Web Bluetooth**, que requiere HTTPS).
+- [ ] **Separar orquestación fuera de `SemaforoControlador`:** Evaluar en el futuro dejar `SemaforoControlador` solo con LEDs + `SemaforoLogica`, y mover `Boton`, `ICanalComandos` e `IAlmacenConfig` a un coordinador de aplicación.
 
