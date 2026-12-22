@@ -56,11 +56,11 @@ EstadoSemaforo SemaforoLogica::obtenerEstado() const { return estadoActual; }
 const char *SemaforoLogica::obtenerNombreEstado() const {
   switch (estadoActual) {
   case ROJO:
-    return "ROJO (Detenerse)";
+    return "ROJO";
   case AMARILLO:
-    return "AMARILLO (Precaucion)";
+    return "AMARILLO";
   case VERDE:
-    return "VERDE (Avanzar)";
+    return "VERDE";
   default:
     return "DESCONOCIDO";
   }

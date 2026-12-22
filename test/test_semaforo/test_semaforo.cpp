@@ -10,7 +10,7 @@ void tearDown(void) {}
 void test_estado_inicial_es_rojo_y_manual(void) {
   SemaforoLogica semaforo;
   TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
-  TEST_ASSERT_EQUAL_STRING("ROJO (Detenerse)", semaforo.obtenerNombreEstado());
+  TEST_ASSERT_EQUAL_STRING("ROJO", semaforo.obtenerNombreEstado());
   TEST_ASSERT_FALSE(semaforo.esModoAuto());
 }
 

@@ -22,7 +22,7 @@ void test_controlador_inicia_en_rojo(void) {
   TEST_ASSERT_TRUE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_FALSE(mock.ledVerde);
-  TEST_ASSERT_EQUAL_STRING("ROJO (Detenerse)", mock.ultimoEstado);
+  TEST_ASSERT_EQUAL_STRING("ROJO", mock.ultimoEstado);
   TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
   TEST_ASSERT_EQUAL(1, mock.vecesImpreso);
 }
@@ -87,21 +87,21 @@ void test_controlador_ciclo_completo_con_mock(void) {
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_TRUE(mock.ledAmarillo);
   TEST_ASSERT_FALSE(mock.ledVerde);
-  TEST_ASSERT_EQUAL_STRING("AMARILLO (Precaucion)", mock.ultimoEstado);
+  TEST_ASSERT_EQUAL_STRING("AMARILLO", mock.ultimoEstado);
 
   // 2. AMARILLO -> VERDE
   pulsarYEstabilizar(600);
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_TRUE(mock.ledVerde);
-  TEST_ASSERT_EQUAL_STRING("VERDE (Avanzar)", mock.ultimoEstado);
+  TEST_ASSERT_EQUAL_STRING("VERDE", mock.ultimoEstado);
 
   // 3. VERDE -> ROJO
   pulsarYEstabilizar(1200);
   TEST_ASSERT_TRUE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_FALSE(mock.ledVerde);
-  TEST_ASSERT_EQUAL_STRING("ROJO (Detenerse)", mock.ultimoEstado);
+  TEST_ASSERT_EQUAL_STRING("ROJO", mock.ultimoEstado);
 }
 
 void test_controlador_doble_click_activa_modo_auto(void) {

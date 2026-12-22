@@ -4,7 +4,7 @@ author: Lab TEK-002
 
 steps:
   # 1. Al arrancar, debe imprimir el estado inicial ROJO
-  - wait-serial: "Estado actual: ROJO (Detenerse)"
+  - wait-serial: "Estado actual: ROJO"
 
   # 2. Verificar estados eléctricos iniciales en los pines del ESP32-C3
   - expect-pin:
@@ -49,7 +49,7 @@ steps:
       part-id: btn
       control: pressed
       value: 1
-  - wait-serial: "Estado actual: AMARILLO (Precaucion)"
+  - wait-serial: "Estado actual: AMARILLO"
   - expect-pin:
       part-id: esp
       pin: "3"
@@ -73,7 +73,7 @@ steps:
       part-id: btn
       control: pressed
       value: 1
-  - wait-serial: "Estado actual: VERDE (Avanzar)"
+  - wait-serial: "Estado actual: VERDE"
   - expect-pin:
       part-id: esp
       pin: "3"
@@ -97,7 +97,7 @@ steps:
       part-id: btn
       control: pressed
       value: 1
-  - wait-serial: "Estado actual: ROJO (Detenerse)"
+  - wait-serial: "Estado actual: ROJO"
   - expect-pin:
       part-id: esp
       pin: "3"
