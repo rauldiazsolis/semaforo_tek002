@@ -1,0 +1,129 @@
+#pragma once
+
+#include "esp32/almacen_nvs.h"
+#include "esp32/canal_ble.h"
+#include "esp32/wifi_esp32.h"
+#include "semaforo/canal_multiplexor.h"
+#include "semaforo/semaforo_controlador.h"
+#include "wifi/wifi_comando.h"
+#include "wifi/wifi_gestor.h"
+#include <Arduino.h>
+
+#ifndef USAR_HTTPS
+#define USAR_HTTPS 0
+#endif
+
+#if USAR_HTTPS
+#include "esp32/servidor_https.h"
+#else
+#include "esp32/servidor_http.h"
+#endif
+
+class SistemaRedESP32 {
+private:
+  CanalBLE canalBle;
+  AlmacenNVS almacenNvs;
+  HardwareWifiESP32 hardwareWifi;
+  WifiGestor wifiGestor;
+
+#if USAR_HTTPS
+  ServidorHttpsESP32 servidorWeb;
+#else
+  ServidorHttpESP32 servidorWeb;
+#endif
+
+  CanalMultiplexor canalMux;
+
+  void imprimirEstadoWifi(EstadoWifi estado) {
+    switch (estado) {
+    case EstadoWifi::CONECTANDO_STA:
+      Serial.println("WiFi: conectando en modo STA...");
+      break;
+    case EstadoWifi::CONECTADO_STA:
+      Serial.print("WiFi: conectado (STA) IP: ");
+      Serial.println(WiFi.localIP());
+      break;
+    case EstadoWifi::MODO_AP:
+      Serial.print("WiFi: modo AP 'Semaforo-Setup' IP: ");
+      Serial.println(WiFi.softAPIP());
+      break;
+    case EstadoWifi::INACTIVO:
+      Serial.println("WiFi: inactivo");
+      break;
+    }
+  }
+
+  void procesarComandoWifiBle() {
+    char buffer[112] = {0};
+    bool hayCmd = canalBle.leerComandoWifi(buffer, sizeof(buffer));
+    if (!hayCmd) return;
+
+    char ssid[33] = {0};
+    char pass[65] = {0};
+    if (!parsearComandoWifi(buffer, ssid, sizeof(ssid), pass, sizeof(pass))) {
+      Serial.println("WiFi: comando BLE invalido");
+      return;
+    }
+
+    ConfigSemaforo cfg;
+    almacenNvs.cargar(cfg);
+    cfg.establecerWifi(ssid, pass);
+    almacenNvs.guardar(cfg);
+
+    Serial.print("WiFi: nuevas credenciales guardadas para ");
+    Serial.println(cfg.ssid);
+    wifiGestor.iniciar(cfg.ssid, cfg.password);
+    imprimirEstadoWifi(wifiGestor.obtenerEstado());
+  }
+
+public:
+  SistemaRedESP32(const char *nombreBle = "Semaforo-TEK002",
+                  const char *nombreAp = "Semaforo-Setup")
+      : canalBle(nombreBle), wifiGestor(hardwareWifi, 10000, nombreAp),
+#if USAR_HTTPS
+        servidorWeb(almacenNvs, wifiGestor)
+#else
+        servidorWeb(80, almacenNvs, wifiGestor)
+#endif
+  {
+  }
+
+  ICanalComandos &canal() { return canalMux; }
+  IAlmacenConfig &almacen() { return almacenNvs; }
+
+  void iniciar(SemaforoControlador &controlador) {
+    canalBle.iniciar();
+
+    canalMux.agregar(&canalBle);
+    canalMux.agregar(&servidorWeb);
+    controlador.iniciar();
+
+    ConfigSemaforo cfg;
+    almacenNvs.cargar(cfg);
+    wifiGestor.iniciar(cfg.ssid, cfg.password);
+    imprimirEstadoWifi(wifiGestor.obtenerEstado());
+
+    servidorWeb.iniciar();
+#if USAR_HTTPS
+    Serial.println("HTTPS: servidor iniciado en puerto 443");
+#else
+    Serial.println("HTTP: servidor iniciado en puerto 80");
+#endif
+  }
+
+  void tick(bool huboLongClick) {
+    servidorWeb.tick();
+    procesarComandoWifiBle();
+
+    if (huboLongClick) {
+      wifiGestor.alternarModoAP();
+      imprimirEstadoWifi(wifiGestor.obtenerEstado());
+    }
+
+    bool cambioWifi = wifiGestor.tick();
+    if (cambioWifi) {
+      imprimirEstadoWifi(wifiGestor.obtenerEstado());
+    }
+  }
+};
+
