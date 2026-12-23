@@ -58,6 +58,12 @@ void test_rechaza_comandos_invalidos_o_no_estrictos(void) {
   TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("TIEMPOS:0,200,300").tipo);
   TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("TIEMPOS:100,abc,300").tipo);
   TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("TIEMPOS:100,200,300,400").tipo);
+  TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("help").tipo);
+}
+
+void test_parsea_comando_help(void) {
+  TEST_ASSERT_EQUAL(TipoComando::AYUDA, parsearComando("HELP").tipo);
+  TEST_ASSERT_EQUAL(TipoComando::AYUDA, parsearComando("?").tipo);
 }
 
 int runUnityTests(void) {
@@ -67,6 +73,7 @@ int runUnityTests(void) {
   RUN_TEST(test_parsea_comando_auto);
   RUN_TEST(test_parsea_comando_tiempos_validos);
   RUN_TEST(test_rechaza_comandos_invalidos_o_no_estrictos);
+  RUN_TEST(test_parsea_comando_help);
   return UNITY_END();
 }
 

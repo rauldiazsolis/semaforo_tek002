@@ -13,5 +13,8 @@ public:
 
   // Notifica el estado actual del semáforo y si está en modo automático.
   virtual void notificarEstado(EstadoSemaforo estado, bool modoAuto) = 0;
+
+  // Envía un mensaje textual (ej. respuesta a HELP o error de comando).
+  virtual void notificarMensaje(const char *mensaje) { (void)mensaje; }
 };
 

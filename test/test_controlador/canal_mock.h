@@ -12,6 +12,9 @@ public:
   bool ultimoModoAutoNotificado = false;
   int vecesNotificado = 0;
 
+  char ultimoMensaje[512] = {0};
+  int vecesMensajeNotificado = 0;
+
   void encolarComando(const char *cmd) {
     std::strncpy(comandoPendiente, cmd, sizeof(comandoPendiente) - 1);
     comandoPendiente[sizeof(comandoPendiente) - 1] = '\0';
@@ -30,6 +33,13 @@ public:
     ultimoEstadoNotificado = estado;
     ultimoModoAutoNotificado = modoAuto;
     vecesNotificado++;
+  }
+
+  void notificarMensaje(const char *mensaje) override {
+    if (mensaje == nullptr) return;
+    std::strncpy(ultimoMensaje, mensaje, sizeof(ultimoMensaje) - 1);
+    ultimoMensaje[sizeof(ultimoMensaje) - 1] = '\0';
+    vecesMensajeNotificado++;
   }
 };
 

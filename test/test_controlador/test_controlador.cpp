@@ -375,6 +375,50 @@ void test_controlador_click_en_auto_solo_detiene_sin_avanzar(void) {
   TEST_ASSERT_FALSE(canalExt.ultimoModoAutoNotificado);
 }
 
+void test_comando_invalido_notifica_error_sin_cambiar_estado(void) {
+  HardwareMock mock;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica);
+  CanalComandosMock canal;
+  AlmacenMock almacen;
+  AppCoordinador app(controlador, &canal, &almacen);
+
+  app.iniciar();
+  int guardadosAntes = almacen.vecesGuardado;
+  canal.encolarComando("FOO");
+  app.tick();
+
+  TEST_ASSERT_TRUE(mock.ledRojo);
+  TEST_ASSERT_EQUAL_INT(guardadosAntes, almacen.vecesGuardado);
+  TEST_ASSERT_EQUAL_INT(1, canal.vecesMensajeNotificado);
+  TEST_ASSERT_EQUAL_STRING(TEXTO_ERROR_COMANDO, canal.ultimoMensaje);
+}
+
+void test_comando_help_notifica_ayuda_solo_al_canal_origen(void) {
+  HardwareMock mock;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica);
+  CanalComandosMock canalSerial;
+  CanalComandosMock canalBle;
+  CanalMultiplexor mux;
+  mux.agregar(&canalSerial);
+  mux.agregar(&canalBle);
+  AlmacenMock almacen;
+  AppCoordinador app(controlador, &mux, &almacen);
+
+  app.iniciar();
+  int guardadosAntes = almacen.vecesGuardado;
+
+  canalBle.encolarComando("HELP");
+  app.tick();
+
+  TEST_ASSERT_TRUE(mock.ledRojo);
+  TEST_ASSERT_EQUAL_INT(guardadosAntes, almacen.vecesGuardado);
+  TEST_ASSERT_EQUAL_INT(0, canalSerial.vecesMensajeNotificado);
+  TEST_ASSERT_EQUAL_INT(1, canalBle.vecesMensajeNotificado);
+  TEST_ASSERT_EQUAL_STRING(TEXTO_AYUDA_COMANDOS, canalBle.ultimoMensaje);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
@@ -389,6 +433,8 @@ int runControladorTests(void) {
   RUN_TEST(test_multiplexor_lee_y_notifica_multiples_canales);
   RUN_TEST(test_controlador_long_click_se_consume_sin_cambiar_semaforo);
   RUN_TEST(test_controlador_click_en_auto_solo_detiene_sin_avanzar);
+  RUN_TEST(test_comando_invalido_notifica_error_sin_cambiar_estado);
+  RUN_TEST(test_comando_help_notifica_ayuda_solo_al_canal_origen);
   return UNITY_END();
 }
 

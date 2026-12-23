@@ -83,5 +83,10 @@ public:
       Serial.println(modoAuto ? "Modo: AUTO" : "Modo: MANUAL");
     }
   }
+
+  void notificarMensaje(const char *mensaje) override {
+    if (mensaje == nullptr) return;
+    Serial.println(mensaje);
+  }
 };
 

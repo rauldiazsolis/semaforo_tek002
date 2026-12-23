@@ -54,7 +54,11 @@ public:
 
     if (hayCmdExterno) {
       ComandoSemaforo cmd = parsearComando(cmdBuffer);
-      if (cmd.tipo != TipoComando::INVALIDO) {
+      if (cmd.tipo == TipoComando::INVALIDO) {
+        if (canal != nullptr) canal->notificarMensaje(TEXTO_ERROR_COMANDO);
+      } else if (cmd.tipo == TipoComando::AYUDA) {
+        if (canal != nullptr) canal->notificarMensaje(TEXTO_AYUDA_COMANDOS);
+      } else {
         huboAccionExplicita = true;
         huboCambioColor = semaforo.ejecutarComando(cmd);
       }

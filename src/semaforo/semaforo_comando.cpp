@@ -56,6 +56,11 @@ ComandoSemaforo parsearComando(const char *texto) {
     return cmd;
   }
 
+  if (std::strcmp(texto, "HELP") == 0 || std::strcmp(texto, "?") == 0) {
+    cmd.tipo = TipoComando::AYUDA;
+    return cmd;
+  }
+
   if (std::strcmp(texto, "SET:ROJO") == 0) {
     cmd.tipo = TipoComando::FIJAR_ESTADO;
     cmd.estado = EstadoSemaforo::ROJO;

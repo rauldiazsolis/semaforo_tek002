@@ -98,6 +98,7 @@ public:
 
   void iniciar(AppCoordinador &app, ICanalComandos *canalBoton = nullptr) {
     canalBle.iniciar();
+    canalSerial.notificarMensaje(TEXTO_BIENVENIDA_CANAL);
 
     canalMux.agregar(canalBoton);
     canalMux.agregar(&canalBle);

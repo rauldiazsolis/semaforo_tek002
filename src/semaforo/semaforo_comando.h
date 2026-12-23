@@ -10,14 +10,31 @@
 // - "AUTO:1"                  : activa el modo automático
 // - "AUTO:0"                  : desactiva el modo automático
 // - "TIEMPOS:<r>,<a>,<v>"     : configura duraciones en ms (enteros > 0)
+// - "HELP" o "?"              : muestra la lista de comandos disponibles
 
 enum class TipoComando {
   INVALIDO = 0,
   SIGUIENTE,
   FIJAR_ESTADO,
   MODO_AUTO,
-  CONFIGURAR_TIEMPOS
+  CONFIGURAR_TIEMPOS,
+  AYUDA
 };
+
+inline constexpr const char *TEXTO_AYUDA_COMANDOS =
+    "Comandos disponibles:\n"
+    "  NEXT                    - Avanza al siguiente estado\n"
+    "  SET:ROJO|AMARILLO|VERDE - Fija el estado en manual\n"
+    "  AUTO:1 | AUTO:0         - Activa o desactiva modo auto\n"
+    "  TIEMPOS:<r>,<a>,<v>     - Duraciones en ms (> 0)\n"
+    "  WIFI:<ssid>,<pass>      - Configura red WiFi\n"
+    "  HELP | ?                - Muestra esta ayuda";
+
+inline constexpr const char *TEXTO_ERROR_COMANDO =
+    "ERROR: comando invalido. Envie HELP o ?";
+
+inline constexpr const char *TEXTO_BIENVENIDA_CANAL =
+    "Envie HELP o ? para ver comandos";
 
 struct ComandoSemaforo {
   TipoComando tipo = TipoComando::INVALIDO;

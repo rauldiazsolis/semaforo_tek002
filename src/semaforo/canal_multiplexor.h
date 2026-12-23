@@ -10,6 +10,7 @@ public:
 private:
   ICanalComandos *canales[MAX_CANALES] = {nullptr};
   std::size_t cantidad = 0;
+  ICanalComandos *ultimoCanalOrigen = nullptr;
 
 public:
   bool agregar(ICanalComandos *canal) {
@@ -24,7 +25,10 @@ public:
 
     for (std::size_t i = 0; i < cantidad; ++i) {
       bool leido = canales[i]->leerComando(buffer, maxLen);
-      if (leido) return true;
+      if (leido) {
+        ultimoCanalOrigen = canales[i];
+        return true;
+      }
     }
     return false;
   }
@@ -33,6 +37,11 @@ public:
     for (std::size_t i = 0; i < cantidad; ++i) {
       canales[i]->notificarEstado(estado, modoAuto);
     }
+  }
+
+  void notificarMensaje(const char *mensaje) override {
+    if (ultimoCanalOrigen == nullptr || mensaje == nullptr) return;
+    ultimoCanalOrigen->notificarMensaje(mensaje);
   }
 };
 

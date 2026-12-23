@@ -45,6 +45,7 @@ bool SemaforoLogica::ejecutarComando(const ComandoSemaforo &cmd,
     tiempoVerdeMs = cmd.tiempoVerdeMs;
     return false;
 
+  case TipoComando::AYUDA:
   case TipoComando::INVALIDO:
   default:
     return false;

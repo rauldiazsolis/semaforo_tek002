@@ -137,4 +137,11 @@ public:
                         std::strlen(texto));
     charEstado.notify();
   }
+
+  void notificarMensaje(const char *mensaje) override {
+    if (!charEstado || mensaje == nullptr) return;
+    charEstado.setValue(reinterpret_cast<const uint8_t *>(mensaje),
+                        std::strlen(mensaje));
+    charEstado.notify();
+  }
 };

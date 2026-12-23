@@ -22,5 +22,5 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [x] **Push en tiempo real para la Web Local:** Implementado push instantáneo por **SSE (`EventSource`)** usando `WiFiServer(81)` en `servidor_http.h` y `pagina_web.h`.
 - [x] **Separar orquestación fuera de `SemaforoControlador`:** `SemaforoControlador` quedó solo con LEDs + `SemaforoLogica`; creados `CanalBoton` (`src/entrada/canal_boton.h`) y `AppCoordinador` (`src/app/app_coordinador.h`).
 - [x] **Migrar `EstadoSemaforo` a `enum class : uint8_t`:** Reemplazado el `enum` clásico en `src/semaforo/semaforo_estado.h` por `enum class EstadoSemaforo : uint8_t` con el helper `siguienteEstado()` para cumplir la regla 11 de `AGENTS.md`.
-- [ ] **Ayuda (`HELP`) y mensajes de error en comandos:** Agregar comando de ayuda listando los comandos disponibles y devolver feedback explícito cuando un comando es inválido o rechazado (Serial/BLE).
+- [x] **Ayuda (`HELP`) y mensajes de error en comandos:** Agregado `TipoComando::AYUDA` (`HELP` / `?`) y `ICanalComandos::notificarMensaje(...)` con respuesta dirigida en `CanalMultiplexor`, `CanalSerial` y `CanalBLE`, más feedback de error ante comandos inválidos y mensaje corto de bienvenida al iniciar Serial.
 
