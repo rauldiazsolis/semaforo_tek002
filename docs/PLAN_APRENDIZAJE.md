@@ -128,7 +128,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 10: Control Remoto por Internet con MQTT sobre TLS
 **Objetivo:** Controlar y monitorear el semáforo desde cualquier lugar a través de Internet usando un broker MQTT seguro (TLS).
 
-- [ ] Configurar broker MQTT en la nube (TLS puerto `8883`) y validar conexión segura con certificado raíz (CA) desde el ESP32
+- [x] Configurar broker MQTT en la nube (TLS puerto `8883`) y validar conexión segura con certificado raíz (CA) desde el ESP32
 - [ ] Publicar cambios de estado del semáforo y suscribirse al tópico de comandos reutilizando el parser del dominio
 - [ ] Probar control y monitoreo remoto por Internet (cliente MQTT / panel web)
 - [ ] Validación integral en placa física: botón físico + BLE + Web local + MQTT operando en conjunto

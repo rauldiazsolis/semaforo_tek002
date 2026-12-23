@@ -23,4 +23,6 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [x] **Separar orquestación fuera de `SemaforoControlador`:** `SemaforoControlador` quedó solo con LEDs + `SemaforoLogica`; creados `CanalBoton` (`src/entrada/canal_boton.h`) y `AppCoordinador` (`src/app/app_coordinador.h`).
 - [x] **Migrar `EstadoSemaforo` a `enum class : uint8_t`:** Reemplazado el `enum` clásico en `src/semaforo/semaforo_estado.h` por `enum class EstadoSemaforo : uint8_t` con el helper `siguienteEstado()` para cumplir la regla 11 de `AGENTS.md`.
 - [x] **Ayuda (`HELP`) y mensajes de error en comandos:** Agregado `TipoComando::AYUDA` (`HELP` / `?`) y `ICanalComandos::notificarMensaje(...)` con respuesta dirigida en `CanalMultiplexor`, `CanalSerial` y `CanalBLE`, más feedback de error ante comandos inválidos y mensaje corto de bienvenida al iniciar Serial.
+- [ ] **Captive Portal en modo AP (`Semaforo-Setup`):** Evaluar levantar un `DNSServer` (~2 KB Flash) en modo AP para que al conectarse desde el teléfono sugiera abrir automáticamente `http://192.168.4.1/`.
+- [ ] **Convivencia BLE + TLS en `nodemcu-32s` vs `esp32-c3-supermini`:** En `nodemcu-32s` Bluedroid fragmenta el heap impidiendo el handshake TLS (~38 KB contiguos); evaluar encender BLE solo bajo demanda / en modo setup o validar convivencia simultánea con NimBLE en `esp32-c3-supermini`.
 

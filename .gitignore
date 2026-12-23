@@ -2,3 +2,4 @@
 .vscode/
 .cache/
 compile_commands.json
+src/esp32/mqtt_secreto.h

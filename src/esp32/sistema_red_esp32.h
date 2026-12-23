@@ -2,8 +2,15 @@
 
 #include "app/app_coordinador.h"
 #include "esp32/almacen_nvs.h"
+#ifndef USAR_BLE
+#define USAR_BLE 0
+#endif
+
+#if USAR_BLE
 #include "esp32/canal_ble.h"
+#endif
 #include "esp32/canal_serial.h"
+#include "esp32/cliente_mqtt.h"
 #include "esp32/wifi_esp32.h"
 #include "semaforo/canal_multiplexor.h"
 #include "wifi/wifi_comando.h"
@@ -22,11 +29,14 @@
 
 class SistemaRedESP32 {
 private:
+#if USAR_BLE
   CanalBLE canalBle;
+#endif
   CanalSerial canalSerial;
   AlmacenNVS almacenNvs;
   HardwareWifiESP32 hardwareWifi;
   WifiGestor wifiGestor;
+  ClienteMqttESP32 clienteMqtt;
 
 #if USAR_HTTPS
   ServidorHttpsESP32 servidorWeb;
@@ -57,7 +67,10 @@ private:
 
   void procesarComandoWifiExterno() {
     char buffer[112] = {0};
-    bool hayCmd = canalBle.leerComandoWifi(buffer, sizeof(buffer));
+    bool hayCmd = false;
+#if USAR_BLE
+    hayCmd = canalBle.leerComandoWifi(buffer, sizeof(buffer));
+#endif
     if (!hayCmd) {
       hayCmd = canalSerial.leerComandoWifi(buffer, sizeof(buffer));
     }
@@ -84,7 +97,11 @@ private:
 public:
   SistemaRedESP32(const char *nombreBle = "Semaforo-TEK002",
                   const char *nombreAp = "Semaforo-Setup")
-      : canalBle(nombreBle), wifiGestor(hardwareWifi, 10000, nombreAp),
+      :
+#if USAR_BLE
+        canalBle(nombreBle),
+#endif
+        wifiGestor(hardwareWifi, 10000, nombreAp),
 #if USAR_HTTPS
         servidorWeb(almacenNvs, wifiGestor)
 #else
@@ -97,11 +114,15 @@ public:
   IAlmacenConfig &almacen() { return almacenNvs; }
 
   void iniciar(AppCoordinador &app, ICanalComandos *canalBoton = nullptr) {
+#if USAR_BLE
     canalBle.iniciar();
+#endif
     canalSerial.notificarMensaje(TEXTO_BIENVENIDA_CANAL);
 
     canalMux.agregar(canalBoton);
+#if USAR_BLE
     canalMux.agregar(&canalBle);
+#endif
     canalMux.agregar(&canalSerial);
     canalMux.agregar(&servidorWeb);
     app.iniciar();
@@ -132,6 +153,8 @@ public:
     if (cambioWifi) {
       imprimirEstadoWifi(wifiGestor.obtenerEstado());
     }
+
+    clienteMqtt.tick(wifiGestor.obtenerEstado() == EstadoWifi::CONECTADO_STA);
   }
 };
 
