@@ -23,11 +23,8 @@ public:
     config.tiempoVerdeMs = prefs.getULong("t_verd", config.tiempoVerdeMs);
     config.modoAuto = prefs.getBool("auto", config.modoAuto);
 
-    uint8_t estadoRaw =
-        prefs.getUChar("estado", static_cast<uint8_t>(EstadoSemaforo::ROJO));
-    config.estado = (estadoRaw <= static_cast<uint8_t>(EstadoSemaforo::VERDE))
-                        ? static_cast<EstadoSemaforo>(estadoRaw)
-                        : EstadoSemaforo::ROJO;
+    config.estado = estadoDesdeByte(
+        prefs.getUChar("estado", static_cast<uint8_t>(EstadoSemaforo::ROJO)));
 
     prefs.end();
     return true;

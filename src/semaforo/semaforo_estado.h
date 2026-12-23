@@ -15,3 +15,16 @@ inline EstadoSemaforo siguienteEstado(EstadoSemaforo estado) {
   return EstadoSemaforo::ROJO;
 }
 
+inline EstadoSemaforo estadoDesdeByte(uint8_t valor) {
+  switch (valor) {
+  case 0:
+    return EstadoSemaforo::ROJO;
+  case 1:
+    return EstadoSemaforo::AMARILLO;
+  case 2:
+    return EstadoSemaforo::VERDE;
+  default:
+    return EstadoSemaforo::ROJO;
+  }
+}
+

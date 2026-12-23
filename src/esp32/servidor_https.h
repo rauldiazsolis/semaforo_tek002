@@ -8,7 +8,6 @@
 #include "web/web_protocolo.h"
 #include "wifi/wifi_gestor.h"
 #include <Arduino.h>
-#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -91,11 +90,11 @@ private:
         static_cast<std::size_t>(req->content_len) >= maxBuf) {
       return ESP_FAIL;
     }
-    int total = 0;
+    std::size_t total = 0;
     while (total < req->content_len) {
       int r = httpd_req_recv(req, buf + total, req->content_len - total);
       if (r <= 0) return ESP_FAIL;
-      total += r;
+      total += static_cast<std::size_t>(r);
     }
     buf[total] = '\0';
     return ESP_OK;
