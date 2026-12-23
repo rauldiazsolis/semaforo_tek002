@@ -1,11 +1,11 @@
 #pragma once
 
+#include "app/app_coordinador.h"
 #include "esp32/almacen_nvs.h"
 #include "esp32/canal_ble.h"
 #include "esp32/canal_serial.h"
 #include "esp32/wifi_esp32.h"
 #include "semaforo/canal_multiplexor.h"
-#include "semaforo/semaforo_controlador.h"
 #include "wifi/wifi_comando.h"
 #include "wifi/wifi_gestor.h"
 #include <Arduino.h>
@@ -96,13 +96,14 @@ public:
   ICanalComandos &canal() { return canalMux; }
   IAlmacenConfig &almacen() { return almacenNvs; }
 
-  void iniciar(SemaforoControlador &controlador) {
+  void iniciar(AppCoordinador &app, ICanalComandos *canalBoton = nullptr) {
     canalBle.iniciar();
 
+    canalMux.agregar(canalBoton);
     canalMux.agregar(&canalBle);
     canalMux.agregar(&canalSerial);
     canalMux.agregar(&servidorWeb);
-    controlador.iniciar();
+    app.iniciar();
 
     ConfigSemaforo cfg;
     almacenNvs.cargar(cfg);

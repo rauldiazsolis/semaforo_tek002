@@ -125,7 +125,7 @@ private:
   }
 
   void atenderSse() {
-    WiFiClient nuevo = sseServer.available();
+    WiFiClient nuevo = sseServer.accept();
     if (!nuevo) return;
 
     while (nuevo.available()) {

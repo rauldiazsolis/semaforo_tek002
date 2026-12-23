@@ -1,5 +1,7 @@
 #include "almacen_mock.h"
+#include "app/app_coordinador.h"
 #include "canal_mock.h"
+#include "entrada/canal_boton.h"
 #include "hardware_mock.h"
 #include "semaforo/canal_multiplexor.h"
 #include "semaforo/semaforo_controlador.h"
@@ -15,7 +17,7 @@ void tearDown(void) {}
 void test_controlador_inicia_en_rojo(void) {
   HardwareMock mock;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50);
+  SemaforoControlador controlador(mock, logica);
 
   controlador.iniciar();
 
@@ -30,27 +32,28 @@ void test_controlador_inicia_en_rojo(void) {
 void test_controlador_ignora_ruido_sin_reaplicar_salidas(void) {
   HardwareMock mock;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50);
+  SemaforoControlador controlador(mock, logica);
+  CanalBoton canalBoton(mock, 50, 300, 3000);
+  AppCoordinador app(controlador, &canalBoton);
 
-  controlador.iniciar();
+  app.iniciar();
 
   // Simular rebote corto (< 50ms)
   mock.lecturaBoton = 1;
   mock.tiempoMs = 0;
-  controlador.tick();
+  app.tick();
 
   mock.lecturaBoton = 0;
   mock.tiempoMs = 10;
-  controlador.tick();
+  app.tick();
 
   mock.lecturaBoton = 1;
   mock.tiempoMs = 40;
-  controlador.tick();
+  app.tick();
 
   TEST_ASSERT_TRUE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_FALSE(mock.ledVerde);
-  // No debió volver a escribir LEDs ni imprimir tras iniciar()
   TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
   TEST_ASSERT_EQUAL(1, mock.vecesImpreso);
 }
@@ -58,45 +61,43 @@ void test_controlador_ignora_ruido_sin_reaplicar_salidas(void) {
 void test_controlador_ciclo_completo_con_mock(void) {
   HardwareMock mock;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50);
+  SemaforoControlador controlador(mock, logica);
+  CanalBoton canalBoton(mock, 50, 300, 3000);
+  AppCoordinador app(controlador, &canalBoton);
 
-  controlador.iniciar();
+  app.iniciar();
 
   auto pulsarYEstabilizar = [&](unsigned long tInicio) {
     mock.lecturaBoton = 0;
     mock.tiempoMs = tInicio;
-    controlador.tick();
+    app.tick();
 
     mock.tiempoMs = tInicio + 55;
-    controlador.tick();
+    app.tick();
 
     mock.lecturaBoton = 1;
     mock.tiempoMs = tInicio + 100;
-    controlador.tick();
+    app.tick();
 
     mock.tiempoMs = tInicio + 160;
-    controlador.tick();
+    app.tick();
 
-    // Esperar a que venza la ventana de doble click (300ms desde tInicio+160)
     mock.tiempoMs = tInicio + 500;
-    controlador.tick();
+    app.tick();
   };
 
-  // 1. ROJO -> AMARILLO
   pulsarYEstabilizar(10);
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_TRUE(mock.ledAmarillo);
   TEST_ASSERT_FALSE(mock.ledVerde);
   TEST_ASSERT_EQUAL_STRING("AMARILLO", mock.ultimoEstado);
 
-  // 2. AMARILLO -> VERDE
   pulsarYEstabilizar(600);
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_TRUE(mock.ledVerde);
   TEST_ASSERT_EQUAL_STRING("VERDE", mock.ultimoEstado);
 
-  // 3. VERDE -> ROJO
   pulsarYEstabilizar(1200);
   TEST_ASSERT_TRUE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
@@ -107,46 +108,48 @@ void test_controlador_ciclo_completo_con_mock(void) {
 void test_controlador_doble_click_activa_modo_auto(void) {
   HardwareMock mock;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50);
+  SemaforoControlador controlador(mock, logica);
+  CanalBoton canalBoton(mock, 50, 220, 3000);
+  AppCoordinador app(controlador, &canalBoton);
 
-  controlador.iniciar();
+  app.iniciar();
 
   // Primer click corto: presiona t=10..65, suelta t=100..155
   mock.lecturaBoton = 1;
   mock.tiempoMs = 0;
-  controlador.tick();
+  app.tick();
 
   mock.lecturaBoton = 0;
   mock.tiempoMs = 10;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 65;
-  controlador.tick();
+  app.tick();
 
   mock.lecturaBoton = 1;
   mock.tiempoMs = 100;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 155;
-  controlador.tick();
+  app.tick();
 
-  // Segundo click corto: presiona t=180..235, suelta t=260..315 (< 155+220) -> AUTO:1
+  // Segundo click corto: presiona t=180..235, suelta t=260..315 -> AUTO:1
   mock.lecturaBoton = 0;
   mock.tiempoMs = 180;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 235;
-  controlador.tick();
+  app.tick();
 
   mock.lecturaBoton = 1;
   mock.tiempoMs = 260;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 315;
-  controlador.tick();
+  app.tick();
 
   TEST_ASSERT_TRUE(logica.esModoAuto());
   TEST_ASSERT_TRUE(mock.ledRojo);
 
   // Al cumplirse los 1500ms de ROJO (t=315+1500 = 1815), cambia solo a AMARILLO
   mock.tiempoMs = 1815;
-  controlador.tick();
+  app.tick();
 
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_TRUE(mock.ledAmarillo);
@@ -157,16 +160,17 @@ void test_controlador_ejecuta_comando_externo_set_y_notifica(void) {
   HardwareMock mock;
   CanalComandosMock canal;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50, &canal);
+  SemaforoControlador controlador(mock, logica);
+  AppCoordinador app(controlador, &canal);
 
-  controlador.iniciar();
+  app.iniciar();
   TEST_ASSERT_EQUAL(1, canal.vecesNotificado);
   TEST_ASSERT_EQUAL(ROJO, canal.ultimoEstadoNotificado);
   TEST_ASSERT_FALSE(canal.ultimoModoAutoNotificado);
 
   canal.encolarComando("SET:VERDE");
   mock.tiempoMs = 100;
-  controlador.tick();
+  app.tick();
 
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
@@ -179,25 +183,23 @@ void test_controlador_comando_auto_notifica_cambio_de_modo(void) {
   HardwareMock mock;
   CanalComandosMock canal;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50, &canal);
+  SemaforoControlador controlador(mock, logica);
+  AppCoordinador app(controlador, &canal);
 
-  controlador.iniciar();
+  app.iniciar();
 
-  // AUTO:1 cambia el modo sin cambiar el color todavía -> debe notificar al canal
   canal.encolarComando("AUTO:1");
   mock.tiempoMs = 100;
-  controlador.tick();
+  app.tick();
 
   TEST_ASSERT_TRUE(logica.esModoAuto());
   TEST_ASSERT_EQUAL(2, canal.vecesNotificado);
   TEST_ASSERT_EQUAL(ROJO, canal.ultimoEstadoNotificado);
   TEST_ASSERT_TRUE(canal.ultimoModoAutoNotificado);
-  // No debió reescribir LEDs ni Serial porque el color no cambió
   TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
 
-  // Al cumplirse 1500ms cambia a AMARILLO y notifica nuevamente
   mock.tiempoMs = 1600;
-  controlador.tick();
+  app.tick();
   TEST_ASSERT_TRUE(mock.ledAmarillo);
   TEST_ASSERT_EQUAL(3, canal.vecesNotificado);
   TEST_ASSERT_EQUAL(AMARILLO, canal.ultimoEstadoNotificado);
@@ -207,13 +209,14 @@ void test_controlador_ignora_comando_externo_invalido(void) {
   HardwareMock mock;
   CanalComandosMock canal;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50, &canal);
+  SemaforoControlador controlador(mock, logica);
+  AppCoordinador app(controlador, &canal);
 
-  controlador.iniciar();
+  app.iniciar();
 
   canal.encolarComando("COMANDO_INVALIDO");
   mock.tiempoMs = 100;
-  controlador.tick();
+  app.tick();
 
   TEST_ASSERT_TRUE(mock.ledRojo);
   TEST_ASSERT_EQUAL(1, canal.vecesNotificado);
@@ -229,9 +232,10 @@ void test_controlador_restaura_config_al_iniciar(void) {
   almacen.guardado.tiempoVerdeMs = 2200;
 
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50, &canal, &almacen);
+  SemaforoControlador controlador(mock, logica);
+  AppCoordinador app(controlador, &canal, &almacen);
 
-  controlador.iniciar();
+  app.iniciar();
 
   TEST_ASSERT_EQUAL(1, almacen.vecesCargado);
   TEST_ASSERT_FALSE(mock.ledRojo);
@@ -246,25 +250,24 @@ void test_controlador_guarda_solo_acciones_explicitas_no_ticks_auto(void) {
   CanalComandosMock canal;
   AlmacenMock almacen;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50, &canal, &almacen);
+  SemaforoControlador controlador(mock, logica);
+  AppCoordinador app(controlador, &canal, &almacen);
 
-  controlador.iniciar();
+  app.iniciar();
   TEST_ASSERT_EQUAL(0, almacen.vecesGuardado);
 
-  // Configurar tiempos y activar AUTO:1 -> 2 acciones explícitas -> 2 guardados
   canal.encolarComando("TIEMPOS:500,200,500");
   mock.tiempoMs = 100;
-  controlador.tick();
+  app.tick();
 
   canal.encolarComando("AUTO:1");
   mock.tiempoMs = 200;
-  controlador.tick();
+  app.tick();
   TEST_ASSERT_EQUAL(2, almacen.vecesGuardado);
   TEST_ASSERT_TRUE(almacen.guardado.modoAuto);
 
-  // Avance automático por tiempo (t=700 -> AMARILLO) NO debe escribir en Flash
   mock.tiempoMs = 700;
-  controlador.tick();
+  app.tick();
   TEST_ASSERT_TRUE(mock.ledAmarillo);
   TEST_ASSERT_EQUAL(2, almacen.vecesGuardado);
 }
@@ -279,24 +282,24 @@ void test_multiplexor_lee_y_notifica_multiples_canales(void) {
   TEST_ASSERT_FALSE(mux.agregar(nullptr));
 
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50, &mux);
+  SemaforoControlador controlador(mock, logica);
+  AppCoordinador app(controlador, &mux);
 
-  controlador.iniciar();
+  app.iniciar();
   TEST_ASSERT_EQUAL(1, canalBle.vecesNotificado);
   TEST_ASSERT_EQUAL(1, canalWeb.vecesNotificado);
 
-  // Ambos canales encolan comando: primero atiende canalBle, luego canalWeb
   canalBle.encolarComando("SET:VERDE");
   canalWeb.encolarComando("SET:AMARILLO");
 
   mock.tiempoMs = 100;
-  controlador.tick();
+  app.tick();
   TEST_ASSERT_TRUE(mock.ledVerde);
   TEST_ASSERT_EQUAL(VERDE, canalBle.ultimoEstadoNotificado);
   TEST_ASSERT_EQUAL(VERDE, canalWeb.ultimoEstadoNotificado);
 
   mock.tiempoMs = 200;
-  controlador.tick();
+  app.tick();
   TEST_ASSERT_TRUE(mock.ledAmarillo);
   TEST_ASSERT_EQUAL(AMARILLO, canalBle.ultimoEstadoNotificado);
   TEST_ASSERT_EQUAL(AMARILLO, canalWeb.ultimoEstadoNotificado);
@@ -305,63 +308,71 @@ void test_multiplexor_lee_y_notifica_multiples_canales(void) {
 void test_controlador_long_click_se_consume_sin_cambiar_semaforo(void) {
   HardwareMock mock;
   SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 50);
+  SemaforoControlador controlador(mock, logica);
+  CanalBoton canalBoton(mock, 50, 300, 3000);
+  AppCoordinador app(controlador, &canalBoton);
 
-  controlador.iniciar();
-  TEST_ASSERT_FALSE(controlador.consumirLongClick());
+  app.iniciar();
+  TEST_ASSERT_FALSE(canalBoton.consumirLongClick());
 
   mock.lecturaBoton = 1;
   mock.tiempoMs = 0;
-  controlador.tick();
+  app.tick();
 
   mock.lecturaBoton = 0;
   mock.tiempoMs = 10;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 65;
-  controlador.tick();
+  app.tick();
 
   mock.tiempoMs = 3065;
-  controlador.tick();
+  app.tick();
 
-  TEST_ASSERT_TRUE(controlador.consumirLongClick());
-  TEST_ASSERT_FALSE(controlador.consumirLongClick());
+  TEST_ASSERT_TRUE(canalBoton.consumirLongClick());
+  TEST_ASSERT_FALSE(canalBoton.consumirLongClick());
   TEST_ASSERT_TRUE(mock.ledRojo);
   TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
 }
 
 void test_controlador_click_en_auto_solo_detiene_sin_avanzar(void) {
   HardwareMock mock;
-  CanalComandosMock canal;
-  SemaforoLogica logica;
-  SemaforoControlador controlador(mock, logica, 25, &canal);
+  CanalComandosMock canalExt;
+  CanalBoton canalBoton(mock, 25, 300, 3000);
+  CanalMultiplexor mux;
+  mux.agregar(&canalBoton);
+  mux.agregar(&canalExt);
 
-  controlador.iniciar();
-  canal.encolarComando("AUTO:1");
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica);
+  AppCoordinador app(controlador, &mux);
+
+  app.iniciar();
+  canalExt.encolarComando("AUTO:1");
   mock.tiempoMs = 50;
-  controlador.tick();
+  app.tick();
   TEST_ASSERT_TRUE(logica.esModoAuto());
   TEST_ASSERT_TRUE(mock.ledRojo);
 
-  // Click simple mientras está en AUTO -> pasa a manual y se queda en ROJO
+  // Click simple mientras está en AUTO -> CanalBoton emite AUTO:0 y queda en ROJO
   mock.lecturaBoton = 1;
   mock.tiempoMs = 100;
-  controlador.tick();
+  app.tick();
   mock.lecturaBoton = 0;
   mock.tiempoMs = 110;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 140;
-  controlador.tick();
+  app.tick();
   mock.lecturaBoton = 1;
   mock.tiempoMs = 160;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 190;
-  controlador.tick();
+  app.tick();
   mock.tiempoMs = 500;
-  controlador.tick();
+  app.tick();
 
   TEST_ASSERT_FALSE(logica.esModoAuto());
   TEST_ASSERT_TRUE(mock.ledRojo);
-  TEST_ASSERT_FALSE(canal.ultimoModoAutoNotificado);
+  TEST_ASSERT_FALSE(canalExt.ultimoModoAutoNotificado);
 }
 
 int runControladorTests(void) {
