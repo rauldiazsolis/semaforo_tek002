@@ -10,7 +10,7 @@ void tearDown(void) {}
 
 void test_serializar_estado_json(void) {
   char buffer[200] = {0};
-  bool ok = serializarEstadoJson(buffer, sizeof(buffer), AMARILLO, true, 1500,
+  bool ok = serializarEstadoJson(buffer, sizeof(buffer), EstadoSemaforo::AMARILLO, true, 1500,
                                  1000, 2000, EstadoWifi::CONECTADO_STA);
 
   TEST_ASSERT_TRUE(ok);
@@ -22,7 +22,7 @@ void test_serializar_estado_json(void) {
 
 void test_serializar_estado_json_falla_si_buffer_chico(void) {
   char buffer[16] = {0};
-  bool ok = serializarEstadoJson(buffer, sizeof(buffer), ROJO, false, 1500,
+  bool ok = serializarEstadoJson(buffer, sizeof(buffer), EstadoSemaforo::ROJO, false, 1500,
                                  1000, 1500, EstadoWifi::MODO_AP);
   TEST_ASSERT_FALSE(ok);
 }

@@ -21,7 +21,7 @@ private:
   httpd_handle_t server = nullptr;
   portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 
-  EstadoSemaforo estadoActual = ROJO;
+  EstadoSemaforo estadoActual = EstadoSemaforo::ROJO;
   bool modoAutoActual = false;
   ConfigSemaforo configSnapshot;
 

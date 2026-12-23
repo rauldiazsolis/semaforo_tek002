@@ -13,11 +13,11 @@ namespace web_detalle {
 
 inline const char *nombreEstadoSemaforo(EstadoSemaforo estado) {
   switch (estado) {
-  case ROJO:
+  case EstadoSemaforo::ROJO:
     return "ROJO";
-  case AMARILLO:
+  case EstadoSemaforo::AMARILLO:
     return "AMARILLO";
-  case VERDE:
+  case EstadoSemaforo::VERDE:
     return "VERDE";
   default:
     return "DESCONOCIDO";

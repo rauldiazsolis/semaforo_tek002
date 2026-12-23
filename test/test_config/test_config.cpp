@@ -15,7 +15,7 @@ void test_config_valores_por_defecto(void) {
   TEST_ASSERT_EQUAL_UINT32(1000, cfg.tiempoAmarilloMs);
   TEST_ASSERT_EQUAL_UINT32(1500, cfg.tiempoVerdeMs);
   TEST_ASSERT_FALSE(cfg.modoAuto);
-  TEST_ASSERT_EQUAL(ROJO, cfg.estado);
+  TEST_ASSERT_TRUE(cfg.estado == EstadoSemaforo::ROJO);
 }
 
 void test_config_establecer_wifi_y_truncado_seguro(void) {

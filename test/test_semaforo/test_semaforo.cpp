@@ -9,7 +9,7 @@ void tearDown(void) {}
 
 void test_estado_inicial_es_rojo_y_manual(void) {
   SemaforoLogica semaforo;
-  TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::ROJO);
   TEST_ASSERT_EQUAL_STRING("ROJO", semaforo.obtenerNombreEstado());
   TEST_ASSERT_FALSE(semaforo.esModoAuto());
 }
@@ -22,7 +22,7 @@ void test_comando_next_y_set_fijan_estado_y_desactivan_auto(void) {
 
   // NEXT avanza ROJO -> AMARILLO y pasa a manual
   TEST_ASSERT_TRUE(semaforo.ejecutarComando(parsearComando("NEXT"), 200));
-  TEST_ASSERT_EQUAL(AMARILLO, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::AMARILLO);
   TEST_ASSERT_FALSE(semaforo.esModoAuto());
 
   // SET:AMARILLO sobre el mismo estado no reporta cambio
@@ -32,7 +32,7 @@ void test_comando_next_y_set_fijan_estado_y_desactivan_auto(void) {
   // SET:VERDE cambia estado y desactiva modo auto
   semaforo.ejecutarComando(parsearComando("AUTO:1"), 400);
   TEST_ASSERT_TRUE(semaforo.ejecutarComando(parsearComando("SET:VERDE"), 500));
-  TEST_ASSERT_EQUAL(VERDE, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::VERDE);
   TEST_ASSERT_FALSE(semaforo.esModoAuto());
 }
 
@@ -47,40 +47,40 @@ void test_modo_auto_avanza_segun_tiempos_configurados(void) {
 
   // Antes de 500ms en ROJO no cambia
   TEST_ASSERT_FALSE(semaforo.actualizar(1499));
-  TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::ROJO);
 
   // En t=1500ms (500ms transcurridos) pasa a AMARILLO
   TEST_ASSERT_TRUE(semaforo.actualizar(1500));
-  TEST_ASSERT_EQUAL(AMARILLO, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::AMARILLO);
 
   // En t=1700ms (+200ms) pasa a VERDE
   TEST_ASSERT_TRUE(semaforo.actualizar(1700));
-  TEST_ASSERT_EQUAL(VERDE, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::VERDE);
 
   // En t=2100ms (+400ms) vuelve a ROJO
   TEST_ASSERT_TRUE(semaforo.actualizar(2100));
-  TEST_ASSERT_EQUAL(ROJO, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::ROJO);
 }
 
 void test_aplica_y_exporta_configuracion_sin_pisar_wifi(void) {
   SemaforoLogica semaforo;
   ConfigSemaforo cfg;
   cfg.establecerWifi("MiRed", "Clave");
-  cfg.estado = VERDE;
+  cfg.estado = EstadoSemaforo::VERDE;
   cfg.modoAuto = true;
   cfg.tiempoRojoMs = 2000;
   cfg.tiempoAmarilloMs = 800;
   cfg.tiempoVerdeMs = 2500;
 
   semaforo.aplicarConfiguracion(cfg);
-  TEST_ASSERT_EQUAL(VERDE, semaforo.obtenerEstado());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::VERDE);
   TEST_ASSERT_TRUE(semaforo.esModoAuto());
-  TEST_ASSERT_EQUAL_UINT32(2500, semaforo.obtenerTiempoEstadoMs(VERDE));
+  TEST_ASSERT_EQUAL_UINT32(2500, semaforo.obtenerTiempoEstadoMs(EstadoSemaforo::VERDE));
 
   semaforo.ejecutarComando(parsearComando("SET:AMARILLO"), 100);
   semaforo.exportarConfiguracion(cfg);
 
-  TEST_ASSERT_EQUAL(AMARILLO, cfg.estado);
+  TEST_ASSERT_TRUE(cfg.estado == EstadoSemaforo::AMARILLO);
   TEST_ASSERT_FALSE(cfg.modoAuto);
   TEST_ASSERT_EQUAL_STRING("MiRed", cfg.ssid);
   TEST_ASSERT_EQUAL_STRING("Clave", cfg.password);

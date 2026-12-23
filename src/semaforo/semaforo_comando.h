@@ -21,7 +21,7 @@ enum class TipoComando {
 
 struct ComandoSemaforo {
   TipoComando tipo = TipoComando::INVALIDO;
-  EstadoSemaforo estado = ROJO;
+  EstadoSemaforo estado = EstadoSemaforo::ROJO;
   bool modoAuto = false;
   unsigned long tiempoRojoMs = 0;
   unsigned long tiempoAmarilloMs = 0;

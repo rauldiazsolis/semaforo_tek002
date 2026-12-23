@@ -21,6 +21,6 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [x] **Agregar `CanalSerial` (`ICanalComandos`):** Implementado en `src/esp32/canal_serial.h` (lectura no bloqueante byte a byte + `monitor_echo = yes` en `platformio.ini`) y registrado en `CanalMultiplexor`.
 - [x] **Push en tiempo real para la Web Local:** Implementado push instantáneo por **SSE (`EventSource`)** usando `WiFiServer(81)` en `servidor_http.h` y `pagina_web.h`.
 - [x] **Separar orquestación fuera de `SemaforoControlador`:** `SemaforoControlador` quedó solo con LEDs + `SemaforoLogica`; creados `CanalBoton` (`src/entrada/canal_boton.h`) y `AppCoordinador` (`src/app/app_coordinador.h`).
-- [ ] **Migrar `EstadoSemaforo` a `enum class : uint8_t`:** Reemplazar el `enum` clásico en `semaforo_estado.h` por `enum class` con un helper de transición para cumplir la regla 11 de `AGENTS.md`.
+- [x] **Migrar `EstadoSemaforo` a `enum class : uint8_t`:** Reemplazado el `enum` clásico en `src/semaforo/semaforo_estado.h` por `enum class EstadoSemaforo : uint8_t` con el helper `siguienteEstado()` para cumplir la regla 11 de `AGENTS.md`.
 - [ ] **Ayuda (`HELP`) y mensajes de error en comandos:** Agregar comando de ayuda listando los comandos disponibles y devolver feedback explícito cuando un comando es inválido o rechazado (Serial/BLE).
 

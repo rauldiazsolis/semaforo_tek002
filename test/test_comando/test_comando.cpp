@@ -15,15 +15,15 @@ void test_parsea_comando_next(void) {
 void test_parsea_comando_set_estados_validos(void) {
   ComandoSemaforo r = parsearComando("SET:ROJO");
   TEST_ASSERT_EQUAL(TipoComando::FIJAR_ESTADO, r.tipo);
-  TEST_ASSERT_EQUAL(ROJO, r.estado);
+  TEST_ASSERT_TRUE(r.estado == EstadoSemaforo::ROJO);
 
   ComandoSemaforo a = parsearComando("SET:AMARILLO");
   TEST_ASSERT_EQUAL(TipoComando::FIJAR_ESTADO, a.tipo);
-  TEST_ASSERT_EQUAL(AMARILLO, a.estado);
+  TEST_ASSERT_TRUE(a.estado == EstadoSemaforo::AMARILLO);
 
   ComandoSemaforo v = parsearComando("SET:VERDE");
   TEST_ASSERT_EQUAL(TipoComando::FIJAR_ESTADO, v.tipo);
-  TEST_ASSERT_EQUAL(VERDE, v.estado);
+  TEST_ASSERT_TRUE(v.estado == EstadoSemaforo::VERDE);
 }
 
 void test_parsea_comando_auto(void) {

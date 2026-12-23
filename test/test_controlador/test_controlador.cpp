@@ -165,7 +165,7 @@ void test_controlador_ejecuta_comando_externo_set_y_notifica(void) {
 
   app.iniciar();
   TEST_ASSERT_EQUAL(1, canal.vecesNotificado);
-  TEST_ASSERT_EQUAL(ROJO, canal.ultimoEstadoNotificado);
+  TEST_ASSERT_TRUE(canal.ultimoEstadoNotificado == EstadoSemaforo::ROJO);
   TEST_ASSERT_FALSE(canal.ultimoModoAutoNotificado);
 
   canal.encolarComando("SET:VERDE");
@@ -176,7 +176,7 @@ void test_controlador_ejecuta_comando_externo_set_y_notifica(void) {
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_TRUE(mock.ledVerde);
   TEST_ASSERT_EQUAL(2, canal.vecesNotificado);
-  TEST_ASSERT_EQUAL(VERDE, canal.ultimoEstadoNotificado);
+  TEST_ASSERT_TRUE(canal.ultimoEstadoNotificado == EstadoSemaforo::VERDE);
 }
 
 void test_controlador_comando_auto_notifica_cambio_de_modo(void) {
@@ -194,7 +194,7 @@ void test_controlador_comando_auto_notifica_cambio_de_modo(void) {
 
   TEST_ASSERT_TRUE(logica.esModoAuto());
   TEST_ASSERT_EQUAL(2, canal.vecesNotificado);
-  TEST_ASSERT_EQUAL(ROJO, canal.ultimoEstadoNotificado);
+  TEST_ASSERT_TRUE(canal.ultimoEstadoNotificado == EstadoSemaforo::ROJO);
   TEST_ASSERT_TRUE(canal.ultimoModoAutoNotificado);
   TEST_ASSERT_EQUAL(1, mock.vecesLedsActualizados);
 
@@ -202,7 +202,7 @@ void test_controlador_comando_auto_notifica_cambio_de_modo(void) {
   app.tick();
   TEST_ASSERT_TRUE(mock.ledAmarillo);
   TEST_ASSERT_EQUAL(3, canal.vecesNotificado);
-  TEST_ASSERT_EQUAL(AMARILLO, canal.ultimoEstadoNotificado);
+  TEST_ASSERT_TRUE(canal.ultimoEstadoNotificado == EstadoSemaforo::AMARILLO);
 }
 
 void test_controlador_ignora_comando_externo_invalido(void) {
@@ -228,7 +228,7 @@ void test_controlador_restaura_config_al_iniciar(void) {
   CanalComandosMock canal;
   AlmacenMock almacen;
   almacen.tieneDatosPrevios = true;
-  almacen.guardado.estado = VERDE;
+  almacen.guardado.estado = EstadoSemaforo::VERDE;
   almacen.guardado.tiempoVerdeMs = 2200;
 
   SemaforoLogica logica;
@@ -241,8 +241,8 @@ void test_controlador_restaura_config_al_iniciar(void) {
   TEST_ASSERT_FALSE(mock.ledRojo);
   TEST_ASSERT_FALSE(mock.ledAmarillo);
   TEST_ASSERT_TRUE(mock.ledVerde);
-  TEST_ASSERT_EQUAL(VERDE, canal.ultimoEstadoNotificado);
-  TEST_ASSERT_EQUAL_UINT32(2200, logica.obtenerTiempoEstadoMs(VERDE));
+  TEST_ASSERT_TRUE(canal.ultimoEstadoNotificado == EstadoSemaforo::VERDE);
+  TEST_ASSERT_EQUAL_UINT32(2200, logica.obtenerTiempoEstadoMs(EstadoSemaforo::VERDE));
 }
 
 void test_controlador_guarda_solo_acciones_explicitas_no_ticks_auto(void) {
@@ -295,14 +295,14 @@ void test_multiplexor_lee_y_notifica_multiples_canales(void) {
   mock.tiempoMs = 100;
   app.tick();
   TEST_ASSERT_TRUE(mock.ledVerde);
-  TEST_ASSERT_EQUAL(VERDE, canalBle.ultimoEstadoNotificado);
-  TEST_ASSERT_EQUAL(VERDE, canalWeb.ultimoEstadoNotificado);
+  TEST_ASSERT_TRUE(canalBle.ultimoEstadoNotificado == EstadoSemaforo::VERDE);
+  TEST_ASSERT_TRUE(canalWeb.ultimoEstadoNotificado == EstadoSemaforo::VERDE);
 
   mock.tiempoMs = 200;
   app.tick();
   TEST_ASSERT_TRUE(mock.ledAmarillo);
-  TEST_ASSERT_EQUAL(AMARILLO, canalBle.ultimoEstadoNotificado);
-  TEST_ASSERT_EQUAL(AMARILLO, canalWeb.ultimoEstadoNotificado);
+  TEST_ASSERT_TRUE(canalBle.ultimoEstadoNotificado == EstadoSemaforo::AMARILLO);
+  TEST_ASSERT_TRUE(canalWeb.ultimoEstadoNotificado == EstadoSemaforo::AMARILLO);
 }
 
 void test_controlador_long_click_se_consume_sin_cambiar_semaforo(void) {

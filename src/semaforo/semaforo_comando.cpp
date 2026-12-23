@@ -58,19 +58,19 @@ ComandoSemaforo parsearComando(const char *texto) {
 
   if (std::strcmp(texto, "SET:ROJO") == 0) {
     cmd.tipo = TipoComando::FIJAR_ESTADO;
-    cmd.estado = ROJO;
+    cmd.estado = EstadoSemaforo::ROJO;
     return cmd;
   }
 
   if (std::strcmp(texto, "SET:AMARILLO") == 0) {
     cmd.tipo = TipoComando::FIJAR_ESTADO;
-    cmd.estado = AMARILLO;
+    cmd.estado = EstadoSemaforo::AMARILLO;
     return cmd;
   }
 
   if (std::strcmp(texto, "SET:VERDE") == 0) {
     cmd.tipo = TipoComando::FIJAR_ESTADO;
-    cmd.estado = VERDE;
+    cmd.estado = EstadoSemaforo::VERDE;
     return cmd;
   }
 

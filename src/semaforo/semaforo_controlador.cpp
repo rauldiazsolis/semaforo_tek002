@@ -6,7 +6,8 @@ SemaforoControlador::SemaforoControlador(IHardwareSemaforo &hardware,
 
 void SemaforoControlador::aplicarEstadoActual() {
   EstadoSemaforo est = logica.obtenerEstado();
-  hw.escribirLeds(est == ROJO, est == AMARILLO, est == VERDE);
+  hw.escribirLeds(est == EstadoSemaforo::ROJO, est == EstadoSemaforo::AMARILLO,
+                  est == EstadoSemaforo::VERDE);
   hw.imprimirEstado(logica.obtenerNombreEstado());
 }
 

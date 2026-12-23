@@ -1,11 +1,11 @@
 #include "semaforo_logica.h"
 
 SemaforoLogica::SemaforoLogica()
-    : estadoActual(ROJO), modoAuto(false), tiempoRojoMs(1500),
+    : estadoActual(EstadoSemaforo::ROJO), modoAuto(false), tiempoRojoMs(1500),
       tiempoAmarilloMs(1000), tiempoVerdeMs(1500), ultimoCambioEstadoMs(0) {}
 
 void SemaforoLogica::avanzarEstado(unsigned long tiempoActualMs) {
-  estadoActual = static_cast<EstadoSemaforo>((estadoActual + 1) % 3);
+  estadoActual = siguienteEstado(estadoActual);
   ultimoCambioEstadoMs = tiempoActualMs;
 }
 
@@ -55,11 +55,11 @@ EstadoSemaforo SemaforoLogica::obtenerEstado() const { return estadoActual; }
 
 const char *SemaforoLogica::obtenerNombreEstado() const {
   switch (estadoActual) {
-  case ROJO:
+  case EstadoSemaforo::ROJO:
     return "ROJO";
-  case AMARILLO:
+  case EstadoSemaforo::AMARILLO:
     return "AMARILLO";
-  case VERDE:
+  case EstadoSemaforo::VERDE:
     return "VERDE";
   default:
     return "DESCONOCIDO";
@@ -71,11 +71,11 @@ bool SemaforoLogica::esModoAuto() const { return modoAuto; }
 unsigned long
 SemaforoLogica::obtenerTiempoEstadoMs(EstadoSemaforo estado) const {
   switch (estado) {
-  case ROJO:
+  case EstadoSemaforo::ROJO:
     return tiempoRojoMs;
-  case AMARILLO:
+  case EstadoSemaforo::AMARILLO:
     return tiempoAmarilloMs;
-  case VERDE:
+  case EstadoSemaforo::VERDE:
     return tiempoVerdeMs;
   default:
     return tiempoRojoMs;

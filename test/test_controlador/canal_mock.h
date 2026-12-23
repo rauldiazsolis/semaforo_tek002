@@ -8,7 +8,7 @@ public:
   char comandoPendiente[48] = {0};
   bool hayPendiente = false;
 
-  EstadoSemaforo ultimoEstadoNotificado = ROJO;
+  EstadoSemaforo ultimoEstadoNotificado = EstadoSemaforo::ROJO;
   bool ultimoModoAutoNotificado = false;
   int vecesNotificado = 0;
 

@@ -19,7 +19,7 @@ private:
   IAlmacenConfig &almacen;
   WifiGestor &wifi;
 
-  EstadoSemaforo estadoActual = ROJO;
+  EstadoSemaforo estadoActual = EstadoSemaforo::ROJO;
   bool modoAutoActual = false;
   char comandoPendiente[48] = {0};
   bool hayComando = false;

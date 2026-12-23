@@ -10,7 +10,7 @@ struct ConfigSemaforo {
   unsigned long tiempoAmarilloMs = 1000;
   unsigned long tiempoVerdeMs = 1500;
   bool modoAuto = false;
-  EstadoSemaforo estado = ROJO;
+  EstadoSemaforo estado = EstadoSemaforo::ROJO;
 
   bool tieneWifi() const { return ssid[0] != '\0'; }
 
@@ -18,7 +18,9 @@ struct ConfigSemaforo {
     if (tiempoRojoMs == 0 || tiempoAmarilloMs == 0 || tiempoVerdeMs == 0) {
       return false;
     }
-    return estado == ROJO || estado == AMARILLO || estado == VERDE;
+    return estado == EstadoSemaforo::ROJO ||
+           estado == EstadoSemaforo::AMARILLO ||
+           estado == EstadoSemaforo::VERDE;
   }
 
   void establecerWifi(const char *nuevoSsid, const char *nuevaPass) {

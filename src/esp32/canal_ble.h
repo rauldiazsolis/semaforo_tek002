@@ -25,11 +25,11 @@ private:
 
   static const char *nombreCortoEstado(EstadoSemaforo estado) {
     switch (estado) {
-    case ROJO:
+    case EstadoSemaforo::ROJO:
       return "ROJO";
-    case AMARILLO:
+    case EstadoSemaforo::AMARILLO:
       return "AMARILLO";
-    case VERDE:
+    case EstadoSemaforo::VERDE:
       return "VERDE";
     default:
       return "DESCONOCIDO";
