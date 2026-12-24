@@ -16,6 +16,8 @@
 #include "wifi/wifi_comando.h"
 #include "wifi/wifi_gestor.h"
 #include <Arduino.h>
+#include <ESPmDNS.h>
+#include <cstring>
 
 #ifndef USAR_HTTPS
 #define USAR_HTTPS 0
@@ -45,6 +47,51 @@ private:
 #endif
 
   CanalMultiplexor canalMux;
+  bool mdnsIniciado = false;
+
+  const char *obtenerHostnameMdns() const {
+    if (MQTT_USUARIO != nullptr && std::strlen(MQTT_USUARIO) > 0 &&
+        std::strcmp(MQTT_USUARIO, "TU-USUARIO") != 0) {
+      return MQTT_USUARIO;
+    }
+    return "semaforo";
+  }
+
+  void iniciarMdns() {
+    if (mdnsIniciado) return;
+    const char *hostname = obtenerHostnameMdns();
+    if (!MDNS.begin(hostname)) {
+      Serial.println("mDNS: error al iniciar");
+      return;
+    }
+#if USAR_HTTPS
+    MDNS.addService("https", "tcp", 443);
+#else
+    MDNS.addService("http", "tcp", 80);
+#endif
+    mdnsIniciado = true;
+    Serial.print("mDNS: disponible en http");
+#if USAR_HTTPS
+    Serial.print("s");
+#endif
+    Serial.print("://");
+    Serial.print(hostname);
+    Serial.println(".local/");
+  }
+
+  void detenerMdns() {
+    if (!mdnsIniciado) return;
+    MDNS.end();
+    mdnsIniciado = false;
+  }
+
+  void actualizarMdns(EstadoWifi estado) {
+    if (estado == EstadoWifi::CONECTADO_STA) {
+      iniciarMdns();
+    } else {
+      detenerMdns();
+    }
+  }
 
   void imprimirEstadoWifi(EstadoWifi estado) {
     switch (estado) {
@@ -147,12 +194,16 @@ public:
 
     if (huboLongClick) {
       wifiGestor.alternarModoAP();
-      imprimirEstadoWifi(wifiGestor.obtenerEstado());
+      EstadoWifi estado = wifiGestor.obtenerEstado();
+      imprimirEstadoWifi(estado);
+      actualizarMdns(estado);
     }
 
     bool cambioWifi = wifiGestor.tick();
     if (cambioWifi) {
-      imprimirEstadoWifi(wifiGestor.obtenerEstado());
+      EstadoWifi estado = wifiGestor.obtenerEstado();
+      imprimirEstadoWifi(estado);
+      actualizarMdns(estado);
     }
 
     clienteMqtt.tick(wifiGestor.obtenerEstado() == EstadoWifi::CONECTADO_STA);

@@ -151,7 +151,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 12: Descubrimiento y UX en Red Local (`mDNS` + `Captive Portal`)
 **Objetivo:** Facilitar el acceso a la web local tanto en red doméstica (`http://semaforo.local/`) como al conectarse al modo AP (`Semaforo-Setup`).
 
-- [ ] **mDNS (`http://semaforo.local/`):** Integrar `ESPmDNS` (`_http._tcp`) en modo STA y validar acceso por nombre en PC/móvil junto con SSE y API REST
+- [x] **mDNS (`http://semaforo1.local/`):** Integrar `ESPmDNS` (`_http._tcp`) en modo STA usando `MQTT_USUARIO` (fallback `"semaforo"`) y validar acceso por nombre en PC/móvil junto con SSE y API REST
 - [ ] **Captive Portal en modo AP (`Semaforo-Setup`):** Levantar `DNSServer` no bloqueante solo en modo AP redirigiendo a `192.168.4.1`, y validar desde teléfono
 
 ---
