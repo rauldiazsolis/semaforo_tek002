@@ -26,4 +26,6 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [ ] **Compatibilidad con SmartLife / Tuya:** Investigar si un firmware propio en ESP32 puede integrarse como dispositivo en SmartLife/Tuya (limitaciones de protocolo propietario/Tuya SDK vs alternativas abiertas como Home Assistant o Matter).
 - [ ] **Tests `native` para protocolo MQTT + Watchdog (WDT):** Extraer armado de tópicos/payloads MQTT a C++ puro testeable en PC y agregar *hardware watchdog* para operación continua 24/7.
 - [ ] **Keepalive MQTT configurable:** Hacer que `cfg.session.keepalive` (hoy fijado en `15 s` para pruebas rápidas de LWT) dependa del entorno (`platformio.ini`) o de configuración en NVS (ej. más alto en producción para menor tráfico).
+- [ ] **Hostname mDNS único de fábrica:** Si conviven varios equipos nuevos sin `MQTT_USUARIO`, usar sufijo de MAC (`semaforo-<4 hex>.local`) para evitar colisiones.
+- [ ] **Evitar lectura NVS en cada evento SSE:** Hoy `enviarEventoSse()` en `servidor_http.h` llama a `almacen.cargar(cfg)` en cada cambio de estado; evaluar mantener los tiempos cacheados en memoria.
 
