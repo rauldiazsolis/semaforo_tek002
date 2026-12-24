@@ -34,6 +34,15 @@ private:
     server.send_P(200, "text/html; charset=utf-8", PAGINA_WEB_HTML);
   }
 
+  void manejarNoEncontrado() {
+    if (wifi.obtenerEstado() == EstadoWifi::MODO_AP) {
+      server.sendHeader("Location", "http://192.168.4.1/", true);
+      server.send(302, "text/plain", "");
+      return;
+    }
+    server.send(404, "text/plain", "Not Found");
+  }
+
   void manejarGetEstado() {
     ConfigSemaforo cfg;
     almacen.cargar(cfg);
@@ -157,6 +166,7 @@ public:
     server.on("/api/comando", HTTP_POST, [this]() { manejarPostComando(); });
     server.on("/api/config", HTTP_GET, [this]() { manejarGetConfig(); });
     server.on("/api/config", HTTP_POST, [this]() { manejarPostConfig(); });
+    server.onNotFound([this]() { manejarNoEncontrado(); });
     server.begin();
     sseServer.begin();
   }
