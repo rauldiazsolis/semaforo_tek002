@@ -32,5 +32,4 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [ ] **Bug menor en `canal_ble.h` (`NOCTURNO`):** Agregar `case EstadoSemaforo::NOCTURNO: return "NOCTURNO";` en `nombreCortoEstado()` (hoy reportaría `"DESCONOCIDO"` por BLE).
 - [ ] **Renombrar `mqtt_secreto.h` → `mqtt_ca_cert.h` versionado en Git:** Como solo contiene el certificado raíz público ISRG Root X1, ya no hace falta archivo local ignorado por Git.
 - [ ] **Revisar modelo de credenciales/tópicos MQTT al integrar HA/SH:** Reevaluar si conviene `1 usuario` dueño para varias placas vs `1 credencial` por placa, y si el prefijo `dispositivos/` debería ser configurable en NVS cuando integremos Home Assistant / Smart Home.
-- [ ] **Matriz de comandos permitidos por canal:** Documentar en `docs/` o `README.md` una tabla concreta de qué comandos se permiten por cada canal (físico/Serial/BLE vs Web local autenticada vs MQTT) y reforzarla al sumar OTA y Auth Web.
 

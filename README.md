@@ -71,6 +71,26 @@ Para sumar otra placa manteniendo exactamente el mismo código en `src/`:
    - `pio run -e <nueva-variante>` (compilación y actualización automática de `compile_commands.json` para `clangd`).
    - `wokwi-cli boards/<nueva-variante> --scenario ../../test/e2e/test_circuito_<nueva-variante>.yaml --timeout 15000`.
 
+## Matriz de Comandos y Permisos por Canal
+
+Los comandos sensibles (credenciales de red y actualización de firmware) **no** se aceptan por canales remotos sin autenticación ni por `/api/comando`:
+
+| Comando / Acción | Botón físico | Serial (USB) | BLE\* | Web local | MQTT (TLS) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `NEXT` | Click simple | ✅ | ✅ | ✅ | ✅ |
+| `SET:ROJO\|AMARILLO\|VERDE\|NOCTURNO` | — | ✅ | ✅ | ✅ | ✅ |
+| `AUTO:1` / `AUTO:0` | Doble click | ✅ | ✅ | ✅ | ✅ |
+| `TIEMPOS:<r>,<a>,<v>` | — | ✅ | ✅ | ✅ (`/api/config`) | ✅ |
+| `BRILLO:<0..100>` | — | ✅ | ✅ | — | ✅ |
+| `HELP` / `?` | — | ✅ | ✅ | — | ✅ |
+| Alternar modo AP (`Semaforo-XXXX`) | Long click | — | — | — | — |
+| `WIFI:<ssid>,<pass>` | — | ✅ | ✅ | ✅ (`/api/config`) | ❌ |
+| `MQTT:<host>,<p>,<u>,<k>` / `MQTT:CLEAR` | — | ✅ | ✅ | ❌ | ❌ |
+| Actualización OTA (`ArduinoOTA :3232`) | — | — | — | ❌ (solo LAN) | ❌ |
+
+> \* En `nodemcu-32s` BLE está desactivado por defecto (`-DUSAR_BLE=0`) para reservar heap contiguo para TLS; en `esp32-c3-supermini` queda habilitado (`-DUSAR_BLE=1`).
+> La Web local (`/api/comando` y `/api/config`) todavía no tiene autenticación (pendiente en Sesión 14).
+
 ## Seguimiento
 
 Consulta el progreso completo y las próximas tareas en [docs/PLAN_APRENDIZAJE.md](docs/PLAN_APRENDIZAJE.md).
