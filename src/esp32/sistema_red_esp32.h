@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app/app_coordinador.h"
+#include "app/identidad_dispositivo.h"
 #include "esp32/almacen_nvs.h"
 #ifndef USAR_BLE
 #define USAR_BLE 0
@@ -20,6 +21,7 @@
 #include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <cstring>
+#include <esp_mac.h>
 
 #ifndef USAR_HTTPS
 #define USAR_HTTPS 0
@@ -50,15 +52,27 @@ private:
 
   CanalMultiplexor canalMux;
   DNSServer dnsServer;
+  char deviceId[24] = "semaforo";
+  char nombreApBuf[24] = "Semaforo-Setup";
   bool mdnsIniciado = false;
   bool dnsIniciado = false;
 
-  const char *obtenerHostnameMdns() const {
-    const char *usuario = clienteMqtt.obtenerUsuario();
-    if (usuario != nullptr && usuario[0] != '\0') {
-      return usuario;
+  const char *obtenerHostnameMdns() const { return deviceId; }
+
+  void inicializarIdentidad() {
+    uint8_t mac[6] = {0};
+    if (esp_read_mac(mac, ESP_MAC_WIFI_STA) == ESP_OK) {
+      formatearDeviceId(mac, deviceId, sizeof(deviceId));
+      formatearNombreAp(mac, nombreApBuf, sizeof(nombreApBuf));
     }
-    return "semaforo";
+    clienteMqtt.establecerDeviceId(deviceId);
+    Serial.print("Dispositivo: ");
+    Serial.print(deviceId);
+    Serial.print(" | AP: ");
+    Serial.print(nombreApBuf);
+    Serial.print(" | mDNS: http://");
+    Serial.print(deviceId);
+    Serial.println(".local/");
   }
 
   void iniciarMdns() {
@@ -129,7 +143,9 @@ private:
       Serial.println(WiFi.localIP());
       break;
     case EstadoWifi::MODO_AP:
-      Serial.print("WiFi: modo AP 'Semaforo-Setup' IP: ");
+      Serial.print("WiFi: modo AP '");
+      Serial.print(nombreApBuf);
+      Serial.print("' IP: ");
       Serial.println(WiFi.softAPIP());
       break;
     case EstadoWifi::INACTIVO:
@@ -219,19 +235,24 @@ public:
 #if USAR_BLE
         canalBle(nombreBle),
 #endif
-        wifiGestor(hardwareWifi, 10000, nombreAp),
+        wifiGestor(hardwareWifi, 10000, nombreApBuf),
 #if USAR_HTTPS
         servidorWeb(almacenNvs, wifiGestor)
 #else
         servidorWeb(80, almacenNvs, wifiGestor)
 #endif
   {
+    if (nombreAp != nullptr && nombreAp[0] != '\0') {
+      std::strncpy(nombreApBuf, nombreAp, sizeof(nombreApBuf) - 1);
+      nombreApBuf[sizeof(nombreApBuf) - 1] = '\0';
+    }
   }
 
   ICanalComandos &canal() { return canalMux; }
   IAlmacenConfig &almacen() { return almacenNvs; }
 
   void iniciar(AppCoordinador &app, ICanalComandos *canalBoton = nullptr) {
+    inicializarIdentidad();
 #if USAR_BLE
     canalBle.iniciar();
 #endif

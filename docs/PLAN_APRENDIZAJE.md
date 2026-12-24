@@ -168,7 +168,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 **Objetivo:** Dejar el dispositivo administrable sin recompilar, actualizable sin cable USB y protegido en su web local.
 
 - [x] **Credenciales MQTT en NVS (`ConfigSemaforo`):** Sacar host, puerto, usuario y clave de `mqtt_secreto.h` hacia NVS (sin fallback), configurar por Serial/BLE (`MQTT:...` / `MQTT:CLEAR`) con tests en `native` y validar reconexión en `nodemcu-32s`
-- [ ] **Identidad única multi-dispositivo (`semaforo-<4 hex MAC>`):** Unificar `deviceId` derivado de los últimos 4 hex de la MAC para AP (`Semaforo-XXXX`), mDNS (`semaforo-xxxx.local`) y tópico MQTT (`dispositivos/<usuario>/<deviceId>/semaforo/...`) bajo el ACL `dispositivos/%u/#`
+- [x] **Identidad única multi-dispositivo (`semaforo-<4 hex MAC>`):** Unificar `deviceId` derivado de los últimos 4 hex de la MAC para AP (`Semaforo-XXXX`), mDNS (`semaforo-xxxx.local`) y tópico MQTT (`dispositivos/<usuario>/<deviceId>/semaforo/...`) bajo el ACL `dispositivos/%u/#`
 - [ ] **Actualizaciones OTA (*Over-The-Air*):** Aprovechar `min_spiffs.csv` para OTA local por WiFi (o subida de `.bin` por web) y validar arranque preservando NVS
 - [ ] **Autenticación en la Web Local:** Proteger `/api/comando` y `/api/config` (compatible con la mini web y SSE) y validar acceso autorizado / rechazo `401` en `nodemcu-32s`
 

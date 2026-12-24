@@ -1,5 +1,6 @@
 #pragma once
 
+#include "app/identidad_dispositivo.h"
 #include "esp32/mqtt_secreto.h"
 #include "semaforo/semaforo_canal.h"
 #include <Arduino.h>
@@ -29,11 +30,12 @@ private:
   uint16_t puerto = 8883;
   char usuario[33] = {0};
   char clave[65] = {0};
+  char deviceId[24] = "semaforo";
 
-  char topicoEstado[96] = {0};
-  char topicoComando[96] = {0};
-  char topicoRespuesta[96] = {0};
-  char topicoDisponibilidad[96] = {0};
+  char topicoEstado[128] = {0};
+  char topicoComando[128] = {0};
+  char topicoRespuesta[128] = {0};
+  char topicoDisponibilidad[128] = {0};
 
   bool tieneConfigValida() const {
     return host[0] != '\0' && usuario[0] != '\0' && puerto > 0;
@@ -54,14 +56,14 @@ private:
   }
 
   void construirTopicos() {
-    std::snprintf(topicoEstado, sizeof(topicoEstado),
-                  "dispositivos/%s/semaforo/estado", usuario);
-    std::snprintf(topicoComando, sizeof(topicoComando),
-                  "dispositivos/%s/semaforo/comando", usuario);
-    std::snprintf(topicoRespuesta, sizeof(topicoRespuesta),
-                  "dispositivos/%s/semaforo/respuesta", usuario);
-    std::snprintf(topicoDisponibilidad, sizeof(topicoDisponibilidad),
-                  "dispositivos/%s/semaforo/disponibilidad", usuario);
+    formatearTopicoMqtt(usuario, deviceId, "estado", topicoEstado,
+                        sizeof(topicoEstado));
+    formatearTopicoMqtt(usuario, deviceId, "comando", topicoComando,
+                        sizeof(topicoComando));
+    formatearTopicoMqtt(usuario, deviceId, "respuesta", topicoRespuesta,
+                        sizeof(topicoRespuesta));
+    formatearTopicoMqtt(usuario, deviceId, "disponibilidad",
+                        topicoDisponibilidad, sizeof(topicoDisponibilidad));
   }
 
   void publicarDisponibilidadOnline() {
@@ -227,6 +229,12 @@ private:
 public:
   bool estaConectado() const { return conectado; }
   const char *obtenerUsuario() const { return usuario; }
+
+  void establecerDeviceId(const char *id) {
+    if (id == nullptr || id[0] == '\0') return;
+    std::strncpy(deviceId, id, sizeof(deviceId) - 1);
+    deviceId[sizeof(deviceId) - 1] = '\0';
+  }
 
   void configurar(const char *nuevoHost, uint16_t nuevoPuerto,
                   const char *nuevoUsuario, const char *nuevaClave) {
