@@ -18,6 +18,7 @@
 #include "wifi/wifi_comando.h"
 #include "wifi/wifi_gestor.h"
 #include <Arduino.h>
+#include <ArduinoOTA.h>
 #include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <cstring>
@@ -56,6 +57,7 @@ private:
   char nombreApBuf[24] = "Semaforo-Setup";
   bool mdnsIniciado = false;
   bool dnsIniciado = false;
+  bool otaIniciado = false;
 
   const char *obtenerHostnameMdns() const { return deviceId; }
 
@@ -130,6 +132,37 @@ private:
       iniciarDnsCaptive();
     } else {
       detenerDnsCaptive();
+    }
+  }
+
+  void iniciarOta() {
+    if (otaIniciado) return;
+    ArduinoOTA.setHostname(deviceId);
+    ArduinoOTA.onStart([]() { Serial.println("OTA: iniciando actualizacion..."); });
+    ArduinoOTA.onEnd([]() { Serial.println("OTA: completado, reiniciando..."); });
+    ArduinoOTA.onError([](ota_error_t error) {
+      Serial.print("OTA: error (");
+      Serial.print(error);
+      Serial.println(")");
+    });
+    ArduinoOTA.begin();
+    otaIniciado = true;
+    Serial.print("OTA: listo en ");
+    Serial.print(deviceId);
+    Serial.println(".local:3232");
+  }
+
+  void detenerOta() {
+    if (!otaIniciado) return;
+    ArduinoOTA.end();
+    otaIniciado = false;
+  }
+
+  void actualizarOta(EstadoWifi estado) {
+    if (estado == EstadoWifi::CONECTADO_STA) {
+      iniciarOta();
+    } else {
+      detenerOta();
     }
   }
 
@@ -285,6 +318,9 @@ public:
   }
 
   void tick(bool huboLongClick) {
+    if (otaIniciado) {
+      ArduinoOTA.handle();
+    }
     if (dnsIniciado) {
       dnsServer.processNextRequest();
     }
@@ -298,6 +334,7 @@ public:
       imprimirEstadoWifi(estado);
       actualizarMdns(estado);
       actualizarDnsCaptive(estado);
+      actualizarOta(estado);
     }
 
     bool cambioWifi = wifiGestor.tick();
@@ -306,6 +343,7 @@ public:
       imprimirEstadoWifi(estado);
       actualizarMdns(estado);
       actualizarDnsCaptive(estado);
+      actualizarOta(estado);
     }
 
     clienteMqtt.tick(wifiGestor.obtenerEstado() == EstadoWifi::CONECTADO_STA);
