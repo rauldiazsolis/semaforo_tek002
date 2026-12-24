@@ -16,6 +16,7 @@ private:
 
   void guardarConfig() {
     if (almacen == nullptr) return;
+    almacen->cargar(configActual);
     semaforo.exportarConfiguracion(configActual);
     almacen->guardar(configActual);
   }

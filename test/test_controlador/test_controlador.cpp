@@ -469,6 +469,38 @@ void test_comando_brillo_actualiza_pwm_y_reaplica_leds(void) {
   TEST_ASSERT_EQUAL_INT(impresoAntes, mock.vecesImpreso);
 }
 
+void test_app_guardar_config_no_pisa_wifi_ni_mqtt_externos(void) {
+  HardwareMock mock;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica);
+  CanalComandosMock canal;
+  AlmacenMock almacen;
+  AppCoordinador app(controlador, &canal, &almacen);
+
+  app.iniciar();
+
+  // Simula otro modulo (SistemaRedESP32) guardando WiFi y MQTT en NVS
+  ConfigSemaforo externa;
+  almacen.cargar(externa);
+  externa.establecerWifi("MiRed", "ClaveWifi");
+  externa.establecerMqtt("mqtt.contax.ar", 8883, "semaforo1", "ClaveMqtt");
+  almacen.guardar(externa);
+
+  // Una accion del semaforo no debe pisar WiFi ni MQTT con la copia vieja
+  canal.encolarComando("SET:VERDE");
+  app.tick();
+
+  ConfigSemaforo resultante;
+  almacen.cargar(resultante);
+  TEST_ASSERT_TRUE(resultante.estado == EstadoSemaforo::VERDE);
+  TEST_ASSERT_EQUAL_STRING("MiRed", resultante.ssid);
+  TEST_ASSERT_EQUAL_STRING("ClaveWifi", resultante.password);
+  TEST_ASSERT_EQUAL_STRING("mqtt.contax.ar", resultante.mqttHost);
+  TEST_ASSERT_EQUAL_UINT16(8883, resultante.mqttPuerto);
+  TEST_ASSERT_EQUAL_STRING("semaforo1", resultante.mqttUsuario);
+  TEST_ASSERT_EQUAL_STRING("ClaveMqtt", resultante.mqttClave);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
@@ -487,6 +519,7 @@ int runControladorTests(void) {
   RUN_TEST(test_comando_help_notifica_ayuda_solo_al_canal_origen);
   RUN_TEST(test_modo_nocturno_parpadea_sin_notificar_estado_repetido);
   RUN_TEST(test_comando_brillo_actualiza_pwm_y_reaplica_leds);
+  RUN_TEST(test_app_guardar_config_no_pisa_wifi_ni_mqtt_externos);
   return UNITY_END();
 }
 
