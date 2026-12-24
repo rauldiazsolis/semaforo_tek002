@@ -33,6 +33,8 @@ inline constexpr const char *TEXTO_AYUDA_COMANDOS =
     "  TIEMPOS:<r>,<a>,<v>     - Duraciones en ms (> 0)\n"
     "  BRILLO:<0..100>         - Brillo PWM en porcentaje\n"
     "  WIFI:<ssid>,<pass>      - Configura red WiFi\n"
+    "  MQTT:<host>,<p>,<u>,<k> - Configura MQTT TLS\n"
+    "  MQTT:CLEAR              - Borra config MQTT de NVS\n"
     "  HELP | ?                - Muestra esta ayuda";
 
 inline constexpr const char *TEXTO_ERROR_COMANDO =

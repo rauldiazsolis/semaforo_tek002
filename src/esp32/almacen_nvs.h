@@ -17,6 +17,10 @@ public:
 
     prefs.getString("ssid", config.ssid, sizeof(config.ssid));
     prefs.getString("pass", config.password, sizeof(config.password));
+    prefs.getString("m_host", config.mqttHost, sizeof(config.mqttHost));
+    config.mqttPuerto = prefs.getUShort("m_port", config.mqttPuerto);
+    prefs.getString("m_user", config.mqttUsuario, sizeof(config.mqttUsuario));
+    prefs.getString("m_pass", config.mqttClave, sizeof(config.mqttClave));
     config.tiempoRojoMs = prefs.getULong("t_rojo", config.tiempoRojoMs);
     config.tiempoAmarilloMs =
         prefs.getULong("t_amar", config.tiempoAmarilloMs);
@@ -36,6 +40,10 @@ public:
 
     prefs.putString("ssid", config.ssid);
     prefs.putString("pass", config.password);
+    prefs.putString("m_host", config.mqttHost);
+    prefs.putUShort("m_port", config.mqttPuerto);
+    prefs.putString("m_user", config.mqttUsuario);
+    prefs.putString("m_pass", config.mqttClave);
     prefs.putULong("t_rojo", config.tiempoRojoMs);
     prefs.putULong("t_amar", config.tiempoAmarilloMs);
     prefs.putULong("t_verd", config.tiempoVerdeMs);

@@ -22,6 +22,8 @@ private:
   bool hayComando;
   char comandoWifiPendiente[112];
   bool hayComandoWifi;
+  char comandoMqttPendiente[184];
+  bool hayComandoMqtt;
 
   static const char *nombreCortoEstado(EstadoSemaforo estado) {
     switch (estado) {
@@ -40,7 +42,7 @@ public:
   CanalBLE(const char *nombre = "Semaforo-TEK002")
       : nombreDispositivo(nombre), mux(portMUX_INITIALIZER_UNLOCKED),
         comandoPendiente{0}, hayComando(false), comandoWifiPendiente{0},
-        hayComandoWifi(false) {}
+        hayComandoWifi(false), comandoMqttPendiente{0}, hayComandoMqtt(false) {}
 
   void iniciar() {
     BTStatus st = BLE.begin(nombreDispositivo);
@@ -65,10 +67,16 @@ public:
       if (data == nullptr || len == 0) return;
 
       bool esComandoWifi = len >= 5 && std::memcmp(data, "WIFI:", 5) == 0;
-      char *destino = esComandoWifi ? comandoWifiPendiente : comandoPendiente;
-      size_t maxCopia = (esComandoWifi ? sizeof(comandoWifiPendiente)
-                                       : sizeof(comandoPendiente)) -
-                        1;
+      bool esComandoMqtt = len >= 5 && std::memcmp(data, "MQTT:", 5) == 0;
+      char *destino = comandoPendiente;
+      size_t maxCopia = sizeof(comandoPendiente) - 1;
+      if (esComandoWifi) {
+        destino = comandoWifiPendiente;
+        maxCopia = sizeof(comandoWifiPendiente) - 1;
+      } else if (esComandoMqtt) {
+        destino = comandoMqttPendiente;
+        maxCopia = sizeof(comandoMqttPendiente) - 1;
+      }
       if (len > maxCopia) len = maxCopia;
 
       portENTER_CRITICAL(&mux);
@@ -76,6 +84,8 @@ public:
       destino[len] = '\0';
       if (esComandoWifi) {
         hayComandoWifi = true;
+      } else if (esComandoMqtt) {
+        hayComandoMqtt = true;
       } else {
         hayComando = true;
       }
@@ -123,6 +133,21 @@ public:
     std::strncpy(buffer, comandoWifiPendiente, maxLen - 1);
     buffer[maxLen - 1] = '\0';
     hayComandoWifi = false;
+    portEXIT_CRITICAL(&mux);
+    return true;
+  }
+
+  bool leerComandoMqtt(char *buffer, std::size_t maxLen) {
+    if (buffer == nullptr || maxLen == 0) return false;
+
+    portENTER_CRITICAL(&mux);
+    if (!hayComandoMqtt) {
+      portEXIT_CRITICAL(&mux);
+      return false;
+    }
+    std::strncpy(buffer, comandoMqttPendiente, maxLen - 1);
+    buffer[maxLen - 1] = '\0';
+    hayComandoMqtt = false;
     portEXIT_CRITICAL(&mux);
     return true;
   }

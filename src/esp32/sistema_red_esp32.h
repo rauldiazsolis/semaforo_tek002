@@ -12,6 +12,7 @@
 #include "esp32/canal_serial.h"
 #include "esp32/cliente_mqtt.h"
 #include "esp32/wifi_esp32.h"
+#include "mqtt/mqtt_comando.h"
 #include "semaforo/canal_multiplexor.h"
 #include "wifi/wifi_comando.h"
 #include "wifi/wifi_gestor.h"
@@ -53,9 +54,9 @@ private:
   bool dnsIniciado = false;
 
   const char *obtenerHostnameMdns() const {
-    if (MQTT_USUARIO != nullptr && std::strlen(MQTT_USUARIO) > 0 &&
-        std::strcmp(MQTT_USUARIO, "TU-USUARIO") != 0) {
-      return MQTT_USUARIO;
+    const char *usuario = clienteMqtt.obtenerUsuario();
+    if (usuario != nullptr && usuario[0] != '\0') {
+      return usuario;
     }
     return "semaforo";
   }
@@ -166,6 +167,51 @@ private:
     imprimirEstadoWifi(wifiGestor.obtenerEstado());
   }
 
+  void procesarComandoMqttExterno() {
+    char buffer[184] = {0};
+    bool hayCmd = false;
+#if USAR_BLE
+    hayCmd = canalBle.leerComandoMqtt(buffer, sizeof(buffer));
+#endif
+    if (!hayCmd) {
+      hayCmd = canalSerial.leerComandoMqtt(buffer, sizeof(buffer));
+    }
+    if (!hayCmd) return;
+
+    ComandoMqttConfig cmd = parsearComandoMqtt(buffer);
+    if (!cmd.valido) {
+      Serial.println(
+          "MQTT: comando invalido. Use MQTT:<host>,<puerto>,<usuario>,<clave> o MQTT:CLEAR");
+      return;
+    }
+
+    ConfigSemaforo cfg;
+    almacenNvs.cargar(cfg);
+
+    if (cmd.limpiar) {
+      cfg.limpiarMqtt();
+      almacenNvs.guardar(cfg);
+      clienteMqtt.limpiarConfig();
+      Serial.println("MQTT: configuracion borrada de NVS");
+    } else {
+      cfg.establecerMqtt(cmd.host, cmd.puerto, cmd.usuario, cmd.clave);
+      almacenNvs.guardar(cfg);
+      clienteMqtt.configurar(cfg.mqttHost, cfg.mqttPuerto, cfg.mqttUsuario,
+                             cfg.mqttClave);
+      Serial.print("MQTT: configuracion guardada para ");
+      Serial.print(cfg.mqttUsuario);
+      Serial.print("@");
+      Serial.print(cfg.mqttHost);
+      Serial.print(":");
+      Serial.println(cfg.mqttPuerto);
+    }
+
+    if (mdnsIniciado) {
+      detenerMdns();
+      iniciarMdns();
+    }
+  }
+
 public:
   SistemaRedESP32(const char *nombreBle = "Semaforo-TEK002",
                   const char *nombreAp = "Semaforo-Setup")
@@ -202,6 +248,10 @@ public:
 
     ConfigSemaforo cfg;
     almacenNvs.cargar(cfg);
+    if (cfg.tieneMqtt()) {
+      clienteMqtt.configurar(cfg.mqttHost, cfg.mqttPuerto, cfg.mqttUsuario,
+                             cfg.mqttClave);
+    }
     wifiGestor.iniciar(cfg.ssid, cfg.password);
     imprimirEstadoWifi(wifiGestor.obtenerEstado());
 
@@ -219,6 +269,7 @@ public:
     }
     servidorWeb.tick();
     procesarComandoWifiExterno();
+    procesarComandoMqttExterno();
 
     if (huboLongClick) {
       wifiGestor.alternarModoAP();

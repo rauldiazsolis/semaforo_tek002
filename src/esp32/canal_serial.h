@@ -7,12 +7,14 @@
 
 class CanalSerial : public ICanalComandos {
 private:
-  char lineaBuffer[112] = {0};
+  char lineaBuffer[184] = {0};
   std::size_t pos = 0;
   bool descartarHastaSalto = false;
 
   char comandoWifiPendiente[112] = {0};
   bool hayComandoWifi = false;
+  char comandoMqttPendiente[184] = {0};
+  bool hayComandoMqtt = false;
 
   bool modoAutoConocido = false;
   bool estadoInicialNotificado = false;
@@ -44,6 +46,14 @@ public:
           continue;
         }
 
+        if (std::strncmp(lineaBuffer, "MQTT:", 5) == 0) {
+          std::strncpy(comandoMqttPendiente, lineaBuffer,
+                       sizeof(comandoMqttPendiente) - 1);
+          comandoMqttPendiente[sizeof(comandoMqttPendiente) - 1] = '\0';
+          hayComandoMqtt = true;
+          continue;
+        }
+
         std::strncpy(buffer, lineaBuffer, maxLen - 1);
         buffer[maxLen - 1] = '\0';
         return true;
@@ -68,6 +78,14 @@ public:
     std::strncpy(buffer, comandoWifiPendiente, maxLen - 1);
     buffer[maxLen - 1] = '\0';
     hayComandoWifi = false;
+    return true;
+  }
+
+  bool leerComandoMqtt(char *buffer, std::size_t maxLen) {
+    if (!hayComandoMqtt || buffer == nullptr || maxLen == 0) return false;
+    std::strncpy(buffer, comandoMqttPendiente, maxLen - 1);
+    buffer[maxLen - 1] = '\0';
+    hayComandoMqtt = false;
     return true;
   }
 

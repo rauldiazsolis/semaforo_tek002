@@ -167,7 +167,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 14: Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
 **Objetivo:** Dejar el dispositivo administrable sin recompilar, actualizable sin cable USB y protegido en su web local.
 
-- [ ] **Credenciales MQTT en NVS (`ConfigSemaforo`):** Sacar host, puerto, usuario y clave de `mqtt_secreto.h` hacia NVS, permitir edición segura por comandos/Web (sin exponer clave) y validar reconexión en caliente
+- [x] **Credenciales MQTT en NVS (`ConfigSemaforo`):** Sacar host, puerto, usuario y clave de `mqtt_secreto.h` hacia NVS (sin fallback), configurar por Serial/BLE (`MQTT:...` / `MQTT:CLEAR`) con tests en `native` y validar reconexión en `nodemcu-32s`
 - [ ] **Actualizaciones OTA (*Over-The-Air*):** Aprovechar `min_spiffs.csv` para OTA local por WiFi (o subida de `.bin` por web) y validar arranque preservando NVS
 - [ ] **Autenticación en la Web Local:** Proteger `/api/comando` y `/api/config` (compatible con la mini web y SSE) y validar acceso autorizado / rechazo `401` en `nodemcu-32s`
 
