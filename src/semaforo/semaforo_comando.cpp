@@ -79,6 +79,12 @@ ComandoSemaforo parsearComando(const char *texto) {
     return cmd;
   }
 
+  if (std::strcmp(texto, "SET:NOCTURNO") == 0) {
+    cmd.tipo = TipoComando::FIJAR_ESTADO;
+    cmd.estado = EstadoSemaforo::NOCTURNO;
+    return cmd;
+  }
+
   if (std::strcmp(texto, "AUTO:1") == 0) {
     cmd.tipo = TipoComando::MODO_AUTO;
     cmd.modoAuto = true;

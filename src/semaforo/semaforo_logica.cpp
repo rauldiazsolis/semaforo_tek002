@@ -1,8 +1,9 @@
 #include "semaforo_logica.h"
 
 SemaforoLogica::SemaforoLogica()
-    : estadoActual(EstadoSemaforo::ROJO), modoAuto(false), tiempoRojoMs(1500),
-      tiempoAmarilloMs(1000), tiempoVerdeMs(1500), ultimoCambioEstadoMs(0) {}
+    : estadoActual(EstadoSemaforo::ROJO), modoAuto(false),
+      destelloEncendido(true), tiempoRojoMs(1500), tiempoAmarilloMs(1000),
+      tiempoVerdeMs(1500), ultimoCambioEstadoMs(0) {}
 
 void SemaforoLogica::avanzarEstado(unsigned long tiempoActualMs) {
   estadoActual = siguienteEstado(estadoActual);
@@ -10,12 +11,22 @@ void SemaforoLogica::avanzarEstado(unsigned long tiempoActualMs) {
 }
 
 bool SemaforoLogica::actualizar(unsigned long tiempoActualMs) {
-  if (!modoAuto) return false;
+  if (!modoAuto || estadoActual == EstadoSemaforo::NOCTURNO) return false;
 
   unsigned long duracionMs = obtenerTiempoEstadoMs(estadoActual);
   if ((tiempoActualMs - ultimoCambioEstadoMs) < duracionMs) return false;
 
   avanzarEstado(tiempoActualMs);
+  return true;
+}
+
+bool SemaforoLogica::actualizarDestello(unsigned long tiempoActualMs) {
+  if (estadoActual != EstadoSemaforo::NOCTURNO) return false;
+  if ((tiempoActualMs - ultimoCambioEstadoMs) < PERIODO_NOCTURNO_MS) {
+    return false;
+  }
+  destelloEncendido = !destelloEncendido;
+  ultimoCambioEstadoMs = tiempoActualMs;
   return true;
 }
 
@@ -31,6 +42,9 @@ bool SemaforoLogica::ejecutarComando(const ComandoSemaforo &cmd,
     modoAuto = false;
     if (cmd.estado == estadoActual) return false;
     estadoActual = cmd.estado;
+    if (estadoActual == EstadoSemaforo::NOCTURNO) {
+      destelloEncendido = true;
+    }
     ultimoCambioEstadoMs = tiempoActualMs;
     return true;
 
@@ -62,12 +76,20 @@ const char *SemaforoLogica::obtenerNombreEstado() const {
     return "AMARILLO";
   case EstadoSemaforo::VERDE:
     return "VERDE";
+  case EstadoSemaforo::NOCTURNO:
+    return "NOCTURNO";
   default:
     return "DESCONOCIDO";
   }
 }
 
 bool SemaforoLogica::esModoAuto() const { return modoAuto; }
+
+bool SemaforoLogica::amarilloEncendido() const {
+  if (estadoActual == EstadoSemaforo::AMARILLO) return true;
+  if (estadoActual == EstadoSemaforo::NOCTURNO) return destelloEncendido;
+  return false;
+}
 
 unsigned long
 SemaforoLogica::obtenerTiempoEstadoMs(EstadoSemaforo estado) const {
@@ -86,7 +108,8 @@ SemaforoLogica::obtenerTiempoEstadoMs(EstadoSemaforo estado) const {
 void SemaforoLogica::aplicarConfiguracion(const ConfigSemaforo &cfg) {
   if (!cfg.esValida()) return;
   estadoActual = cfg.estado;
-  modoAuto = cfg.modoAuto;
+  modoAuto = (cfg.estado == EstadoSemaforo::NOCTURNO) ? false : cfg.modoAuto;
+  destelloEncendido = true;
   tiempoRojoMs = cfg.tiempoRojoMs;
   tiempoAmarilloMs = cfg.tiempoAmarilloMs;
   tiempoVerdeMs = cfg.tiempoVerdeMs;

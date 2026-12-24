@@ -419,6 +419,40 @@ void test_comando_help_notifica_ayuda_solo_al_canal_origen(void) {
   TEST_ASSERT_EQUAL_STRING(TEXTO_AYUDA_COMANDOS, canalBle.ultimoMensaje);
 }
 
+void test_modo_nocturno_parpadea_sin_notificar_estado_repetido(void) {
+  HardwareMock mock;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica);
+  CanalComandosMock canal;
+  AlmacenMock almacen;
+  AppCoordinador app(controlador, &canal, &almacen);
+
+  app.iniciar();
+  mock.tiempoMs = 100;
+  canal.encolarComando("SET:NOCTURNO");
+  app.tick();
+
+  TEST_ASSERT_FALSE(mock.ledRojo);
+  TEST_ASSERT_TRUE(mock.ledAmarillo);
+  TEST_ASSERT_FALSE(mock.ledVerde);
+  int notificacionesAlEntrar = canal.vecesNotificado;
+  int guardadosAlEntrar = almacen.vecesGuardado;
+
+  // A los 500ms apaga el LED amarillo sin notificar ni guardar en NVS
+  mock.tiempoMs = 600;
+  app.tick();
+  TEST_ASSERT_FALSE(mock.ledAmarillo);
+  TEST_ASSERT_EQUAL_INT(notificacionesAlEntrar, canal.vecesNotificado);
+  TEST_ASSERT_EQUAL_INT(guardadosAlEntrar, almacen.vecesGuardado);
+
+  // A los 1000ms vuelve a encender el LED amarillo sin notificar ni guardar
+  mock.tiempoMs = 1100;
+  app.tick();
+  TEST_ASSERT_TRUE(mock.ledAmarillo);
+  TEST_ASSERT_EQUAL_INT(notificacionesAlEntrar, canal.vecesNotificado);
+  TEST_ASSERT_EQUAL_INT(guardadosAlEntrar, almacen.vecesGuardado);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
@@ -435,6 +469,7 @@ int runControladorTests(void) {
   RUN_TEST(test_controlador_click_en_auto_solo_detiene_sin_avanzar);
   RUN_TEST(test_comando_invalido_notifica_error_sin_cambiar_estado);
   RUN_TEST(test_comando_help_notifica_ayuda_solo_al_canal_origen);
+  RUN_TEST(test_modo_nocturno_parpadea_sin_notificar_estado_repetido);
   return UNITY_END();
 }
 

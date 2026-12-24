@@ -24,6 +24,10 @@ void test_parsea_comando_set_estados_validos(void) {
   ComandoSemaforo v = parsearComando("SET:VERDE");
   TEST_ASSERT_EQUAL(TipoComando::FIJAR_ESTADO, v.tipo);
   TEST_ASSERT_TRUE(v.estado == EstadoSemaforo::VERDE);
+
+  ComandoSemaforo n = parsearComando("SET:NOCTURNO");
+  TEST_ASSERT_EQUAL(TipoComando::FIJAR_ESTADO, n.tipo);
+  TEST_ASSERT_TRUE(n.estado == EstadoSemaforo::NOCTURNO);
 }
 
 void test_parsea_comando_auto(void) {
