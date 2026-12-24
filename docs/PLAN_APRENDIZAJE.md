@@ -28,7 +28,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
 - [x] **Sesión 11:** MQTT *Last Will & Testament* (LWT) `online`/`offline`
 - [x] **Sesión 12:** Descubrimiento y UX en Red Local (`mDNS` + `Captive Portal`)
-- [ ] **Sesión 13:** Modo Nocturno (amarillo intermitente) y Brillo PWM (`ledc`)
+- [x] **Sesión 13:** Modo Nocturno (amarillo intermitente) y Brillo PWM (`ledc`)
 - [ ] **Sesión 14:** Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
 - [ ] **Sesión 15:** Web en Internet con transporte adaptable
 - [ ] **Sesión 16:** Integración con Home Assistant (`mosquitto.acl` + MQTT Discovery)
@@ -160,7 +160,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 **Objetivo:** Sumar un modo de destello amarillo en el dominio y control de brillo de LEDs por PWM en `HardwareESP32`.
 
 - [x] **Modo nocturno:** Extender el dominio (`EstadoSemaforo`, parser de comandos, `SemaforoLogica`) con tests en `native`, exponerlo en Serial/Web/MQTT y validar en `nodemcu-32s`
-- [ ] **Brillo PWM (`ledc`):** Implementar salida PWM en `HardwareESP32` sin romper la API HAL ni Wokwi, exponer control de brillo y validar en placa física
+- [x] **Brillo PWM (`ledc`):** Implementar salida PWM en `HardwareESP32` sin romper la API HAL ni Wokwi, exponer control de brillo y validar en placa física
 
 ---
 

@@ -115,6 +115,19 @@ void test_modo_nocturno_destella_y_next_vuelve_a_rojo(void) {
   TEST_ASSERT_FALSE(semaforo.amarilloEncendido());
 }
 
+void test_comando_brillo_actualiza_porcentaje_sin_cambiar_estado(void) {
+  SemaforoLogica semaforo;
+  TEST_ASSERT_EQUAL_UINT8(100, semaforo.obtenerBrilloPct());
+
+  semaforo.ejecutarComando(parsearComando("SET:VERDE"), 100);
+  semaforo.ejecutarComando(parsearComando("AUTO:1"), 100);
+
+  TEST_ASSERT_FALSE(semaforo.ejecutarComando(parsearComando("BRILLO:25"), 150));
+  TEST_ASSERT_EQUAL_UINT8(25, semaforo.obtenerBrilloPct());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::VERDE);
+  TEST_ASSERT_TRUE(semaforo.esModoAuto());
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_estado_inicial_es_rojo_y_manual);
@@ -122,6 +135,7 @@ int runUnityTests(void) {
   RUN_TEST(test_modo_auto_avanza_segun_tiempos_configurados);
   RUN_TEST(test_aplica_y_exporta_configuracion_sin_pisar_wifi);
   RUN_TEST(test_modo_nocturno_destella_y_next_vuelve_a_rojo);
+  RUN_TEST(test_comando_brillo_actualiza_porcentaje_sin_cambiar_estado);
   return UNITY_END();
 }
 

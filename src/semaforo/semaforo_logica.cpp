@@ -2,8 +2,8 @@
 
 SemaforoLogica::SemaforoLogica()
     : estadoActual(EstadoSemaforo::ROJO), modoAuto(false),
-      destelloEncendido(true), tiempoRojoMs(1500), tiempoAmarilloMs(1000),
-      tiempoVerdeMs(1500), ultimoCambioEstadoMs(0) {}
+      destelloEncendido(true), brilloPct(100), tiempoRojoMs(1500),
+      tiempoAmarilloMs(1000), tiempoVerdeMs(1500), ultimoCambioEstadoMs(0) {}
 
 void SemaforoLogica::avanzarEstado(unsigned long tiempoActualMs) {
   estadoActual = siguienteEstado(estadoActual);
@@ -59,6 +59,10 @@ bool SemaforoLogica::ejecutarComando(const ComandoSemaforo &cmd,
     tiempoVerdeMs = cmd.tiempoVerdeMs;
     return false;
 
+  case TipoComando::CONFIGURAR_BRILLO:
+    brilloPct = cmd.brilloPct;
+    return false;
+
   case TipoComando::AYUDA:
   case TipoComando::INVALIDO:
   default:
@@ -90,6 +94,8 @@ bool SemaforoLogica::amarilloEncendido() const {
   if (estadoActual == EstadoSemaforo::NOCTURNO) return destelloEncendido;
   return false;
 }
+
+uint8_t SemaforoLogica::obtenerBrilloPct() const { return brilloPct; }
 
 unsigned long
 SemaforoLogica::obtenerTiempoEstadoMs(EstadoSemaforo estado) const {

@@ -453,6 +453,22 @@ void test_modo_nocturno_parpadea_sin_notificar_estado_repetido(void) {
   TEST_ASSERT_EQUAL_INT(guardadosAlEntrar, almacen.vecesGuardado);
 }
 
+void test_comando_brillo_actualiza_pwm_y_reaplica_leds(void) {
+  HardwareMock mock;
+  SemaforoLogica logica;
+  SemaforoControlador controlador(mock, logica);
+
+  controlador.iniciar();
+  int ledsAntes = mock.vecesLedsActualizados;
+  int impresoAntes = mock.vecesImpreso;
+
+  TEST_ASSERT_FALSE(controlador.ejecutarComando(parsearComando("BRILLO:40")));
+  TEST_ASSERT_EQUAL_UINT8(40, mock.ultimoBrilloPct);
+  TEST_ASSERT_EQUAL_INT(1, mock.vecesBrilloActualizado);
+  TEST_ASSERT_EQUAL_INT(ledsAntes + 1, mock.vecesLedsActualizados);
+  TEST_ASSERT_EQUAL_INT(impresoAntes, mock.vecesImpreso);
+}
+
 int runControladorTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_controlador_inicia_en_rojo);
@@ -470,6 +486,7 @@ int runControladorTests(void) {
   RUN_TEST(test_comando_invalido_notifica_error_sin_cambiar_estado);
   RUN_TEST(test_comando_help_notifica_ayuda_solo_al_canal_origen);
   RUN_TEST(test_modo_nocturno_parpadea_sin_notificar_estado_repetido);
+  RUN_TEST(test_comando_brillo_actualiza_pwm_y_reaplica_leds);
   return UNITY_END();
 }
 

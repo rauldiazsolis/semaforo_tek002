@@ -33,6 +33,11 @@ bool SemaforoControlador::tick() {
 bool SemaforoControlador::ejecutarComando(const ComandoSemaforo &cmd) {
   unsigned long ahoraMs = hw.tiempoActualMs();
   bool huboCambio = logica.ejecutarComando(cmd, ahoraMs);
+  if (cmd.tipo == TipoComando::CONFIGURAR_BRILLO) {
+    hw.configurarBrillo(logica.obtenerBrilloPct());
+    aplicarLeds();
+    return false;
+  }
   if (huboCambio) {
     aplicarEstadoActual();
   }

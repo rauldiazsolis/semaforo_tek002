@@ -12,6 +12,7 @@ private:
   EstadoSemaforo estadoActual;
   bool modoAuto;
   bool destelloEncendido;
+  uint8_t brilloPct;
   unsigned long tiempoRojoMs;
   unsigned long tiempoAmarilloMs;
   unsigned long tiempoVerdeMs;
@@ -37,6 +38,7 @@ public:
   const char *obtenerNombreEstado() const;
   bool esModoAuto() const;
   bool amarilloEncendido() const;
+  uint8_t obtenerBrilloPct() const;
   unsigned long obtenerTiempoEstadoMs(EstadoSemaforo estado) const;
 
   void aplicarConfiguracion(const ConfigSemaforo &cfg);
