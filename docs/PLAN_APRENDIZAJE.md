@@ -26,7 +26,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 8:** WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
 - [x] **Sesión 9:** Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
 - [x] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
-- [ ] **Sesión 11:** MQTT *Last Will & Testament* (LWT) `online`/`offline`
+- [x] **Sesión 11:** MQTT *Last Will & Testament* (LWT) `online`/`offline`
 - [ ] **Sesión 12:** mDNS en red local (`http://semaforo.local/`)
 - [ ] **Sesión 13:** Captive Portal en modo AP (`Semaforo-Setup`)
 - [ ] **Sesión 14:** Modo nocturno (amarillo intermitente) y PWM (`ledc`)
@@ -147,9 +147,9 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 11: MQTT *Last Will & Testament* (LWT) `online`/`offline`
 **Objetivo:** Detectar desconexiones y cortes de energía del dispositivo publicando automáticamente su disponibilidad en MQTT (`retain=true`).
 
-- [ ] Definir tópico y payload de disponibilidad bajo el ACL existente (`dispositivos/<usuario>/...`)
-- [ ] Configurar LWT (`"offline"`, `retain=true`) en `esp_mqtt_client` y publicar `"online"` (`retain=true`) al conectar
-- [ ] Validar en placa física (`nodemcu-32s`) con MQTT Explorer: conexión normal y desconexión abrupta (desenchufar USB)
+- [x] Definir tópico y payload de disponibilidad bajo el ACL existente (`dispositivos/<usuario>/...`)
+- [x] Configurar LWT (`"offline"`, `retain=true`) en `esp_mqtt_client` y publicar `"online"` (`retain=true`) al conectar
+- [x] Validar en placa física (`nodemcu-32s`) con MQTT Explorer: conexión normal y desconexión abrupta (desenchufar USB)
 
 ---
 
