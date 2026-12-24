@@ -28,4 +28,10 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [ ] **Integración con Home Assistant y múltiples dispositivos (`mosquitto.acl`):** Crear un usuario dedicado (ej. `homeassistant` / `admin`) con `topic readwrite dispositivos/#` en `mosquitto.acl` para no compartir credenciales de `semaforo1`, y evaluar MQTT Discovery de Home Assistant.
 - [ ] **Web en Internet con transporte adaptable (cerca vs misma red vs Internet):** Analizar cómo suscribirse a eventos y controlar el semáforo desde una web alojada en Internet según el contexto: **Web Bluetooth** si está cerca, **HTTP/SSE** en la misma red (considerando restricciones HTTPS/Mixed Content), o **MQTT sobre WebSockets (`wss://`)** vía Caddy + Mosquitto en redes diferentes.
 - [ ] **Compatibilidad con SmartLife / Tuya:** Investigar si un firmware propio en ESP32 puede integrarse como dispositivo en SmartLife/Tuya (limitaciones de protocolo propietario/Tuya SDK vs alternativas abiertas como Home Assistant o Matter).
+- [ ] **Actualizaciones OTA (*Over-The-Air*):** Aprovechar las particiones A/B (`min_spiffs.csv`) para actualizar el firmware por WiFi local o descargando el `.bin` desde Lightsail sin cable USB.
+- [ ] **MQTT *Last Will & Testament* (LWT) `online`/`offline`:** Configurar LWT en `esp_mqtt_client` para publicar automáticamente `"offline"` si el dispositivo pierde conexión o energía.
+- [ ] **Credenciales MQTT en NVS (`ConfigSemaforo`):** Mover host, usuario y clave fuera de `mqtt_secreto.h` hacia NVS para configurar múltiples dispositivos (`semaforo2`, etc.) sin recompilar.
+- [ ] **Modo nocturno (amarillo intermitente) y PWM (`ledc`):** Sumar estado/comando de destello amarillo y control de brillo por PWM en `HardwareESP32`.
+- [ ] **Tests `native` para protocolo MQTT + Watchdog (WDT):** Extraer armado de tópicos/payloads MQTT a C++ puro testeable en PC y agregar *hardware watchdog* para operación continua 24/7.
+- [ ] **mDNS en red local (`http://semaforo.local/`):** Evitar depender de recordar la IP asignada por DHCP del router al abrir la web local.
 
