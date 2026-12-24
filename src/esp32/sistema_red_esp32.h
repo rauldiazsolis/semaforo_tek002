@@ -16,6 +16,7 @@
 #include "wifi/wifi_comando.h"
 #include "wifi/wifi_gestor.h"
 #include <Arduino.h>
+#include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <cstring>
 
@@ -47,7 +48,9 @@ private:
 #endif
 
   CanalMultiplexor canalMux;
+  DNSServer dnsServer;
   bool mdnsIniciado = false;
+  bool dnsIniciado = false;
 
   const char *obtenerHostnameMdns() const {
     if (MQTT_USUARIO != nullptr && std::strlen(MQTT_USUARIO) > 0 &&
@@ -90,6 +93,28 @@ private:
       iniciarMdns();
     } else {
       detenerMdns();
+    }
+  }
+
+  void iniciarDnsCaptive() {
+    if (dnsIniciado) return;
+    dnsServer.start(53, "*", WiFi.softAPIP());
+    dnsIniciado = true;
+    Serial.print("DNS: captive portal activo -> ");
+    Serial.println(WiFi.softAPIP());
+  }
+
+  void detenerDnsCaptive() {
+    if (!dnsIniciado) return;
+    dnsServer.stop();
+    dnsIniciado = false;
+  }
+
+  void actualizarDnsCaptive(EstadoWifi estado) {
+    if (estado == EstadoWifi::MODO_AP) {
+      iniciarDnsCaptive();
+    } else {
+      detenerDnsCaptive();
     }
   }
 
@@ -189,6 +214,9 @@ public:
   }
 
   void tick(bool huboLongClick) {
+    if (dnsIniciado) {
+      dnsServer.processNextRequest();
+    }
     servidorWeb.tick();
     procesarComandoWifiExterno();
 
@@ -197,6 +225,7 @@ public:
       EstadoWifi estado = wifiGestor.obtenerEstado();
       imprimirEstadoWifi(estado);
       actualizarMdns(estado);
+      actualizarDnsCaptive(estado);
     }
 
     bool cambioWifi = wifiGestor.tick();
@@ -204,6 +233,7 @@ public:
       EstadoWifi estado = wifiGestor.obtenerEstado();
       imprimirEstadoWifi(estado);
       actualizarMdns(estado);
+      actualizarDnsCaptive(estado);
     }
 
     clienteMqtt.tick(wifiGestor.obtenerEstado() == EstadoWifi::CONECTADO_STA);

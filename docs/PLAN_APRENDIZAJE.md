@@ -27,7 +27,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 9:** Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
 - [x] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
 - [x] **Sesión 11:** MQTT *Last Will & Testament* (LWT) `online`/`offline`
-- [ ] **Sesión 12:** Descubrimiento y UX en Red Local (`mDNS` + `Captive Portal`)
+- [x] **Sesión 12:** Descubrimiento y UX en Red Local (`mDNS` + `Captive Portal`)
 - [ ] **Sesión 13:** Modo Nocturno (amarillo intermitente) y Brillo PWM (`ledc`)
 - [ ] **Sesión 14:** Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
 - [ ] **Sesión 15:** Web en Internet con transporte adaptable
@@ -152,7 +152,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 **Objetivo:** Facilitar el acceso a la web local tanto en red doméstica (`http://semaforo.local/`) como al conectarse al modo AP (`Semaforo-Setup`).
 
 - [x] **mDNS (`http://semaforo1.local/`):** Integrar `ESPmDNS` (`_http._tcp`) en modo STA usando `MQTT_USUARIO` (fallback `"semaforo"`) y validar acceso por nombre en PC/móvil junto con SSE y API REST
-- [ ] **Captive Portal en modo AP (`Semaforo-Setup`):** Levantar `DNSServer` no bloqueante solo en modo AP redirigiendo a `192.168.4.1`, y validar desde teléfono
+- [x] **Captive Portal en modo AP (`Semaforo-Setup`):** Levantar `DNSServer` no bloqueante solo en modo AP redirigiendo a `192.168.4.1`, y validar desde teléfono
 
 ---
 
