@@ -131,5 +131,5 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] Configurar broker MQTT en la nube (TLS puerto `8883`) y validar conexión segura con certificado raíz (CA) desde el ESP32
 - [x] Publicar cambios de estado del semáforo y suscribirse al tópico de comandos reutilizando el parser del dominio
 - [x] Probar control y monitoreo remoto por Internet (cliente MQTT / panel web)
-- [ ] Validación integral en placa física: botón físico + BLE + Web local + MQTT operando en conjunto
+- [x] Validación integral en placa física: botón físico + BLE + Web local + MQTT operando en conjunto (validado botón + Serial + Web SSE + MQTT TLS en `nodemcu-32s` con `-DUSAR_BLE=0`; `esp32-c3-supermini` queda con `-DUSAR_BLE=1`)
 
