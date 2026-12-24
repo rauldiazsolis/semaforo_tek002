@@ -125,6 +125,7 @@ public:
 #endif
     canalMux.agregar(&canalSerial);
     canalMux.agregar(&servidorWeb);
+    canalMux.agregar(&clienteMqtt);
     app.iniciar();
 
     ConfigSemaforo cfg;

@@ -1,11 +1,13 @@
 #pragma once
 
 #include "esp32/mqtt_secreto.h"
+#include "semaforo/semaforo_canal.h"
 #include <Arduino.h>
+#include <cstdio>
 #include <cstring>
 #include <mqtt_client.h>
 
-class ClienteMqttESP32 {
+class ClienteMqttESP32 : public ICanalComandos {
 private:
   esp_mqtt_client_handle_t cliente = nullptr;
   bool iniciado = false;
@@ -16,15 +18,55 @@ private:
   volatile bool evDesconectado = false;
   volatile bool evError = false;
 
+  portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+  char comandoPendiente[48] = {0};
+  bool hayComando = false;
+
+  EstadoSemaforo ultimoEstado = EstadoSemaforo::ROJO;
+  bool ultimoModoAuto = false;
+
+  char topicoEstado[96] = {0};
+  char topicoComando[96] = {0};
+  char topicoRespuesta[96] = {0};
+
   static bool tieneConfigValida() {
     if (MQTT_HOST == nullptr || std::strlen(MQTT_HOST) == 0) return false;
     return std::strcmp(MQTT_HOST, "TU-CLUSTER.s1.eu.hivemq.cloud") != 0;
   }
 
+  static const char *nombreEstado(EstadoSemaforo estado) {
+    switch (estado) {
+    case EstadoSemaforo::ROJO:
+      return "ROJO";
+    case EstadoSemaforo::AMARILLO:
+      return "AMARILLO";
+    case EstadoSemaforo::VERDE:
+      return "VERDE";
+    }
+    return "ROJO";
+  }
+
+  void construirTopicos() {
+    std::snprintf(topicoEstado, sizeof(topicoEstado),
+                  "dispositivos/%s/semaforo/estado", MQTT_USUARIO);
+    std::snprintf(topicoComando, sizeof(topicoComando),
+                  "dispositivos/%s/semaforo/comando", MQTT_USUARIO);
+    std::snprintf(topicoRespuesta, sizeof(topicoRespuesta),
+                  "dispositivos/%s/semaforo/respuesta", MQTT_USUARIO);
+  }
+
+  void publicarEstadoActual() {
+    if (!conectado || cliente == nullptr) return;
+    char payload[64];
+    std::snprintf(payload, sizeof(payload),
+                  "{\"estado\":\"%s\",\"modoAuto\":%s}",
+                  nombreEstado(ultimoEstado), ultimoModoAuto ? "true" : "false");
+    esp_mqtt_client_publish(cliente, topicoEstado, payload, 0, 1, 1);
+  }
+
   static void onMqttEvent(void *handlerArgs, esp_event_base_t base,
                           int32_t eventId, void *eventData) {
     (void)base;
-    (void)eventData;
     auto *self = static_cast<ClienteMqttESP32 *>(handlerArgs);
     if (self == nullptr) return;
 
@@ -32,14 +74,36 @@ private:
     case MQTT_EVENT_CONNECTED:
       self->conectado = true;
       self->evConectado = true;
+      esp_mqtt_client_subscribe(self->cliente, self->topicoComando, 1);
       break;
+
     case MQTT_EVENT_DISCONNECTED:
       self->conectado = false;
       self->evDesconectado = true;
       break;
+
+    case MQTT_EVENT_DATA: {
+      auto *ev = static_cast<esp_mqtt_event_handle_t>(eventData);
+      if (ev == nullptr || ev->data == nullptr || ev->data_len <= 0) break;
+      if (ev->current_data_offset != 0) break;
+
+      size_t len = static_cast<size_t>(ev->data_len);
+      if (len >= sizeof(self->comandoPendiente)) {
+        len = sizeof(self->comandoPendiente) - 1;
+      }
+
+      portENTER_CRITICAL(&self->mux);
+      std::memcpy(self->comandoPendiente, ev->data, len);
+      self->comandoPendiente[len] = '\0';
+      self->hayComando = true;
+      portEXIT_CRITICAL(&self->mux);
+      break;
+    }
+
     case MQTT_EVENT_ERROR:
       self->evError = true;
       break;
+
     default:
       break;
     }
@@ -57,6 +121,7 @@ private:
     }
 
     if (cliente == nullptr) {
+      construirTopicos();
       esp_mqtt_client_config_t cfg = {};
       cfg.broker.address.hostname = MQTT_HOST;
       cfg.broker.address.transport = MQTT_TRANSPORT_OVER_SSL;
@@ -107,6 +172,9 @@ private:
       Serial.print("MQTT: conectado por TLS (8883) | Heap libre: ");
       Serial.print(ESP.getFreeHeap());
       Serial.println(" B");
+      Serial.print("MQTT: suscripto a ");
+      Serial.println(topicoComando);
+      publicarEstadoActual();
     }
     if (evDesconectado) {
       evDesconectado = false;
@@ -121,6 +189,32 @@ private:
 public:
   bool estaConectado() const { return conectado; }
 
+  bool leerComando(char *buffer, std::size_t maxLen) override {
+    if (buffer == nullptr || maxLen == 0) return false;
+
+    portENTER_CRITICAL(&mux);
+    if (!hayComando) {
+      portEXIT_CRITICAL(&mux);
+      return false;
+    }
+    std::strncpy(buffer, comandoPendiente, maxLen - 1);
+    buffer[maxLen - 1] = '\0';
+    hayComando = false;
+    portEXIT_CRITICAL(&mux);
+    return true;
+  }
+
+  void notificarEstado(EstadoSemaforo estado, bool modoAuto) override {
+    ultimoEstado = estado;
+    ultimoModoAuto = modoAuto;
+    publicarEstadoActual();
+  }
+
+  void notificarMensaje(const char *mensaje) override {
+    if (!conectado || cliente == nullptr || mensaje == nullptr) return;
+    esp_mqtt_client_publish(cliente, topicoRespuesta, mensaje, 0, 1, 0);
+  }
+
   void tick(bool wifiStaConectado) {
     if (wifiStaConectado) {
       iniciarCliente();
@@ -130,4 +224,3 @@ public:
     procesarEventosSerial();
   }
 };
-
