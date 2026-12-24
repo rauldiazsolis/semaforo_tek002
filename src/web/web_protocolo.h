@@ -19,6 +19,8 @@ inline const char *nombreEstadoSemaforo(EstadoSemaforo estado) {
     return "AMARILLO";
   case EstadoSemaforo::VERDE:
     return "VERDE";
+  case EstadoSemaforo::NOCTURNO:
+    return "NOCTURNO";
   default:
     return "DESCONOCIDO";
   }

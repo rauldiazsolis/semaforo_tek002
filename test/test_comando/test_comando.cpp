@@ -24,6 +24,10 @@ void test_parsea_comando_set_estados_validos(void) {
   ComandoSemaforo v = parsearComando("SET:VERDE");
   TEST_ASSERT_EQUAL(TipoComando::FIJAR_ESTADO, v.tipo);
   TEST_ASSERT_TRUE(v.estado == EstadoSemaforo::VERDE);
+
+  ComandoSemaforo n = parsearComando("SET:NOCTURNO");
+  TEST_ASSERT_EQUAL(TipoComando::FIJAR_ESTADO, n.tipo);
+  TEST_ASSERT_TRUE(n.estado == EstadoSemaforo::NOCTURNO);
 }
 
 void test_parsea_comando_auto(void) {
@@ -66,6 +70,26 @@ void test_parsea_comando_help(void) {
   TEST_ASSERT_EQUAL(TipoComando::AYUDA, parsearComando("?").tipo);
 }
 
+void test_parsea_comando_brillo(void) {
+  ComandoSemaforo cero = parsearComando("BRILLO:0");
+  TEST_ASSERT_EQUAL(TipoComando::CONFIGURAR_BRILLO, cero.tipo);
+  TEST_ASSERT_EQUAL_UINT8(0, cero.brilloPct);
+
+  ComandoSemaforo medio = parsearComando("BRILLO:50");
+  TEST_ASSERT_EQUAL(TipoComando::CONFIGURAR_BRILLO, medio.tipo);
+  TEST_ASSERT_EQUAL_UINT8(50, medio.brilloPct);
+
+  ComandoSemaforo max = parsearComando("BRILLO:100");
+  TEST_ASSERT_EQUAL(TipoComando::CONFIGURAR_BRILLO, max.tipo);
+  TEST_ASSERT_EQUAL_UINT8(100, max.brilloPct);
+
+  TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("BRILLO:").tipo);
+  TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("BRILLO:101").tipo);
+  TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("BRILLO:-5").tipo);
+  TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("BRILLO:abc").tipo);
+  TEST_ASSERT_EQUAL(TipoComando::INVALIDO, parsearComando("BRILLO: 50").tipo);
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_parsea_comando_next);
@@ -74,6 +98,7 @@ int runUnityTests(void) {
   RUN_TEST(test_parsea_comando_tiempos_validos);
   RUN_TEST(test_rechaza_comandos_invalidos_o_no_estrictos);
   RUN_TEST(test_parsea_comando_help);
+  RUN_TEST(test_parsea_comando_brillo);
   return UNITY_END();
 }
 

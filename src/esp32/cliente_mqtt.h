@@ -43,6 +43,8 @@ private:
       return "AMARILLO";
     case EstadoSemaforo::VERDE:
       return "VERDE";
+    case EstadoSemaforo::NOCTURNO:
+      return "NOCTURNO";
     }
     return "ROJO";
   }

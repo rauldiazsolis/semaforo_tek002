@@ -9,6 +9,7 @@ private:
   IHardwareSemaforo &hw;
   SemaforoLogica &logica;
 
+  void aplicarLeds();
   void aplicarEstadoActual();
 
 public:

@@ -14,11 +14,18 @@ public:
   bool ledAmarillo = false;
   bool ledVerde = false;
   const char *ultimoEstado = "";
+  uint8_t ultimoBrilloPct = 100;
+  int vecesBrilloActualizado = 0;
   int vecesLedsActualizados = 0;
   int vecesImpreso = 0;
 
   int leerBoton() override { return lecturaBoton; }
   unsigned long tiempoActualMs() override { return tiempoMs; }
+
+  void configurarBrillo(uint8_t porcentaje) override {
+    ultimoBrilloPct = porcentaje;
+    vecesBrilloActualizado++;
+  }
 
   void escribirLeds(bool rojo, bool amarillo, bool verde) override {
     ledRojo = rojo;

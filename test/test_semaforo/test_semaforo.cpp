@@ -86,12 +86,56 @@ void test_aplica_y_exporta_configuracion_sin_pisar_wifi(void) {
   TEST_ASSERT_EQUAL_STRING("Clave", cfg.password);
 }
 
+void test_modo_nocturno_destella_y_next_vuelve_a_rojo(void) {
+  SemaforoLogica semaforo;
+
+  semaforo.ejecutarComando(parsearComando("AUTO:1"), 100);
+  TEST_ASSERT_TRUE(semaforo.ejecutarComando(parsearComando("SET:NOCTURNO"), 200));
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::NOCTURNO);
+  TEST_ASSERT_EQUAL_STRING("NOCTURNO", semaforo.obtenerNombreEstado());
+  TEST_ASSERT_FALSE(semaforo.esModoAuto());
+  TEST_ASSERT_TRUE(semaforo.amarilloEncendido());
+
+  // No avanza estado lógico en actualizar()
+  TEST_ASSERT_FALSE(semaforo.actualizar(700));
+
+  // Antes de 500ms no alterna destello
+  TEST_ASSERT_FALSE(semaforo.actualizarDestello(699));
+  TEST_ASSERT_TRUE(semaforo.amarilloEncendido());
+
+  // En +500ms apaga amarillo; en +1000ms vuelve a encender
+  TEST_ASSERT_TRUE(semaforo.actualizarDestello(700));
+  TEST_ASSERT_FALSE(semaforo.amarilloEncendido());
+  TEST_ASSERT_TRUE(semaforo.actualizarDestello(1200));
+  TEST_ASSERT_TRUE(semaforo.amarilloEncendido());
+
+  // NEXT sale de NOCTURNO hacia ROJO
+  TEST_ASSERT_TRUE(semaforo.ejecutarComando(parsearComando("NEXT"), 1300));
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::ROJO);
+  TEST_ASSERT_FALSE(semaforo.amarilloEncendido());
+}
+
+void test_comando_brillo_actualiza_porcentaje_sin_cambiar_estado(void) {
+  SemaforoLogica semaforo;
+  TEST_ASSERT_EQUAL_UINT8(100, semaforo.obtenerBrilloPct());
+
+  semaforo.ejecutarComando(parsearComando("SET:VERDE"), 100);
+  semaforo.ejecutarComando(parsearComando("AUTO:1"), 100);
+
+  TEST_ASSERT_FALSE(semaforo.ejecutarComando(parsearComando("BRILLO:25"), 150));
+  TEST_ASSERT_EQUAL_UINT8(25, semaforo.obtenerBrilloPct());
+  TEST_ASSERT_TRUE(semaforo.obtenerEstado() == EstadoSemaforo::VERDE);
+  TEST_ASSERT_TRUE(semaforo.esModoAuto());
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_estado_inicial_es_rojo_y_manual);
   RUN_TEST(test_comando_next_y_set_fijan_estado_y_desactivan_auto);
   RUN_TEST(test_modo_auto_avanza_segun_tiempos_configurados);
   RUN_TEST(test_aplica_y_exporta_configuracion_sin_pisar_wifi);
+  RUN_TEST(test_modo_nocturno_destella_y_next_vuelve_a_rojo);
+  RUN_TEST(test_comando_brillo_actualiza_porcentaje_sin_cambiar_estado);
   return UNITY_END();
 }
 

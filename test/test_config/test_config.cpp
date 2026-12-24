@@ -37,6 +37,9 @@ void test_config_validacion_rechaza_tiempos_cero_o_estado_invalido(void) {
   TEST_ASSERT_FALSE(cfg.esValida());
 
   cfg.tiempoRojoMs = 1500;
+  cfg.estado = EstadoSemaforo::NOCTURNO;
+  TEST_ASSERT_TRUE(cfg.esValida());
+
   cfg.estado = static_cast<EstadoSemaforo>(99);
   TEST_ASSERT_FALSE(cfg.esValida());
 }

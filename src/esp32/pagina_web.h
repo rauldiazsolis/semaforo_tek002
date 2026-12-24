@@ -20,6 +20,8 @@ static const char PAGINA_WEB_HTML[] PROGMEM = R"rawliteral(
     .luz { width: 52px; height: 52px; border-radius: 50%; background: #2a2f37; opacity: .25; transition: .15s; }
     .luz.rojo.on { background: #ff3b30; opacity: 1; box-shadow: 0 0 18px #ff3b30; }
     .luz.amarillo.on { background: #ffcc00; opacity: 1; box-shadow: 0 0 18px #ffcc00; }
+    .luz.amarillo.blink { background: #ffcc00; opacity: 1; box-shadow: 0 0 18px #ffcc00; animation: blink 1s steps(1, end) infinite; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .25; } }
     .luz.verde.on { background: #34c759; opacity: 1; box-shadow: 0 0 18px #34c759; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     button { border: 0; border-radius: 8px; padding: 10px; font-weight: 600; cursor: pointer; background: #2d333b; color: #fff; }
@@ -28,6 +30,7 @@ static const char PAGINA_WEB_HTML[] PROGMEM = R"rawliteral(
     .btn-r { background: #b42318; }
     .btn-a { background: #b54708; }
     .btn-v { background: #027a48; }
+    .btn-n { background: #9a6700; }
     label { display: block; font-size: .85rem; color: #9aa4b2; margin-top: 8px; }
     input { width: 100%; margin-top: 4px; padding: 8px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; color: #fff; }
     .msg { font-size: .85rem; margin-top: 8px; min-height: 1.1em; text-align: center; color: #7ee787; }
@@ -52,6 +55,7 @@ static const char PAGINA_WEB_HTML[] PROGMEM = R"rawliteral(
         <button class="btn-r" onclick="enviarCmd('SET:ROJO')">Rojo</button>
         <button class="btn-a" onclick="enviarCmd('SET:AMARILLO')">Amarillo</button>
         <button class="btn-v" onclick="enviarCmd('SET:VERDE')">Verde</button>
+        <button class="btn-n" onclick="enviarCmd('SET:NOCTURNO')">Nocturno</button>
         <button onclick="enviarCmd('AUTO:1')">Auto ON</button>
         <button onclick="enviarCmd('AUTO:0')">Auto OFF</button>
       </div>
@@ -82,6 +86,7 @@ static const char PAGINA_WEB_HTML[] PROGMEM = R"rawliteral(
       ['ROJO', 'AMARILLO', 'VERDE'].forEach(c => {
         document.getElementById('l-' + c).classList.toggle('on', d.estado === c);
       });
+      document.getElementById('l-AMARILLO').classList.toggle('blink', d.estado === 'NOCTURNO');
       document.getElementById('modo').textContent = d.modoAuto ? 'AUTO' : 'MANUAL';
       document.getElementById('wifi').textContent = d.wifi;
     }

@@ -20,7 +20,8 @@ struct ConfigSemaforo {
     }
     return estado == EstadoSemaforo::ROJO ||
            estado == EstadoSemaforo::AMARILLO ||
-           estado == EstadoSemaforo::VERDE;
+           estado == EstadoSemaforo::VERDE ||
+           estado == EstadoSemaforo::NOCTURNO;
   }
 
   void establecerWifi(const char *nuevoSsid, const char *nuevaPass) {

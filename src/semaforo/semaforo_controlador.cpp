@@ -4,10 +4,14 @@ SemaforoControlador::SemaforoControlador(IHardwareSemaforo &hardware,
                                          SemaforoLogica &logicaSemaforo)
     : hw(hardware), logica(logicaSemaforo) {}
 
-void SemaforoControlador::aplicarEstadoActual() {
+void SemaforoControlador::aplicarLeds() {
   EstadoSemaforo est = logica.obtenerEstado();
-  hw.escribirLeds(est == EstadoSemaforo::ROJO, est == EstadoSemaforo::AMARILLO,
+  hw.escribirLeds(est == EstadoSemaforo::ROJO, logica.amarilloEncendido(),
                   est == EstadoSemaforo::VERDE);
+}
+
+void SemaforoControlador::aplicarEstadoActual() {
+  aplicarLeds();
   hw.imprimirEstado(logica.obtenerNombreEstado());
 }
 
@@ -18,13 +22,22 @@ bool SemaforoControlador::tick() {
   bool huboCambio = logica.actualizar(ahoraMs);
   if (huboCambio) {
     aplicarEstadoActual();
+    return true;
   }
-  return huboCambio;
+  if (logica.actualizarDestello(ahoraMs)) {
+    aplicarLeds();
+  }
+  return false;
 }
 
 bool SemaforoControlador::ejecutarComando(const ComandoSemaforo &cmd) {
   unsigned long ahoraMs = hw.tiempoActualMs();
   bool huboCambio = logica.ejecutarComando(cmd, ahoraMs);
+  if (cmd.tipo == TipoComando::CONFIGURAR_BRILLO) {
+    hw.configurarBrillo(logica.obtenerBrilloPct());
+    aplicarLeds();
+    return false;
+  }
   if (huboCambio) {
     aplicarEstadoActual();
   }

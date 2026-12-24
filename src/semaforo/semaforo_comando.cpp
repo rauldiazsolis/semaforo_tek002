@@ -45,6 +45,22 @@ bool parsearTiempos(const char *arg, ComandoSemaforo &cmd) {
   return true;
 }
 
+bool parsearBrillo(const char *arg, ComandoSemaforo &cmd) {
+  size_t len = std::strlen(arg);
+  if (len == 0 || len > 3) return false;
+
+  for (size_t i = 0; i < len; ++i) {
+    if (!std::isdigit(static_cast<unsigned char>(arg[i]))) return false;
+  }
+
+  unsigned long valor = std::strtoul(arg, nullptr, 10);
+  if (valor > 100) return false;
+
+  cmd.tipo = TipoComando::CONFIGURAR_BRILLO;
+  cmd.brilloPct = static_cast<uint8_t>(valor);
+  return true;
+}
+
 } // namespace
 
 ComandoSemaforo parsearComando(const char *texto) {
@@ -79,6 +95,12 @@ ComandoSemaforo parsearComando(const char *texto) {
     return cmd;
   }
 
+  if (std::strcmp(texto, "SET:NOCTURNO") == 0) {
+    cmd.tipo = TipoComando::FIJAR_ESTADO;
+    cmd.estado = EstadoSemaforo::NOCTURNO;
+    return cmd;
+  }
+
   if (std::strcmp(texto, "AUTO:1") == 0) {
     cmd.tipo = TipoComando::MODO_AUTO;
     cmd.modoAuto = true;
@@ -93,6 +115,11 @@ ComandoSemaforo parsearComando(const char *texto) {
 
   if (std::strncmp(texto, "TIEMPOS:", 8) == 0) {
     parsearTiempos(texto + 8, cmd);
+    return cmd;
+  }
+
+  if (std::strncmp(texto, "BRILLO:", 7) == 0) {
+    parsearBrillo(texto + 7, cmd);
     return cmd;
   }
 

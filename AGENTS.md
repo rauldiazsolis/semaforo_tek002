@@ -32,6 +32,7 @@
    - **Unitario (`pio test -e native`):** lógica de dominio pura en PC, sin placa.
    - **Integración con Mocks (`pio test -e native`):** controlador + `*Mock` en memoria, en subcarpetas bajo `test/` (ej. `test/test_controlador/`).
    - **E2E (`wokwi-cli --scenario test/e2e/...`):** validar el firmware real contra `diagram.json` al cerrar hitos funcionales (cuidando la cuota mensual de Wokwi CI).
+   - **Checklist de regresión en pruebas manuales:** Al pedir validación en placa física (o antes de un release), además del flujo principal, sugerir explícitamente otros puntos de verificación según los archivos tocados (persistencia NVS tras reinicio, interacciones con modos existentes, sincronía entre canales, bordes/regresiones) para dar mayor certeza a la prueba.
 
 ## 4. Diagramas Wokwi (`diagram.json`)
 12. **Ruteo limpio y sin cruces:**
