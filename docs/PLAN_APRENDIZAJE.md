@@ -25,7 +25,16 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 7:** Dominio por Comandos y Bluetooth Low Energy (BLE)
 - [x] **Sesión 8:** WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
 - [x] **Sesión 9:** Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
-- [ ] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
+- [x] **Sesión 10:** Control Remoto por Internet con MQTT sobre TLS
+- [ ] **Sesión 11:** MQTT *Last Will & Testament* (LWT) `online`/`offline`
+- [ ] **Sesión 12:** mDNS en red local (`http://semaforo.local/`)
+- [ ] **Sesión 13:** Captive Portal en modo AP (`Semaforo-Setup`)
+- [ ] **Sesión 14:** Modo nocturno (amarillo intermitente) y PWM (`ledc`)
+- [ ] **Sesión 15:** Credenciales MQTT en NVS (`ConfigSemaforo`)
+- [ ] **Sesión 16:** Actualizaciones OTA (*Over-The-Air*)
+- [ ] **Sesión 17:** Autenticación en la Web Local
+- [ ] **Sesión 18:** Web en Internet con transporte adaptable
+- [ ] **Sesión 19:** Integración con Home Assistant y múltiples dispositivos (`mosquitto.acl`)
 
 ---
 
@@ -132,4 +141,84 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] Publicar cambios de estado del semáforo y suscribirse al tópico de comandos reutilizando el parser del dominio
 - [x] Probar control y monitoreo remoto por Internet (cliente MQTT / panel web)
 - [x] Validación integral en placa física: botón físico + BLE + Web local + MQTT operando en conjunto (validado botón + Serial + Web SSE + MQTT TLS en `nodemcu-32s` con `-DUSAR_BLE=0`; `esp32-c3-supermini` queda con `-DUSAR_BLE=1`)
+
+---
+
+## Sesión 11: MQTT *Last Will & Testament* (LWT) `online`/`offline`
+**Objetivo:** Detectar desconexiones y cortes de energía del dispositivo publicando automáticamente su disponibilidad en MQTT (`retain=true`).
+
+- [ ] Definir tópico y payload de disponibilidad bajo el ACL existente (`dispositivos/<usuario>/...`)
+- [ ] Configurar LWT (`"offline"`, `retain=true`) en `esp_mqtt_client` y publicar `"online"` (`retain=true`) al conectar
+- [ ] Validar en placa física (`nodemcu-32s`) con MQTT Explorer: conexión normal y desconexión abrupta (desenchufar USB)
+
+---
+
+## Sesión 12: mDNS en red local (`http://semaforo.local/`)
+**Objetivo:** Acceder a la web local por nombre sin depender de recordar la IP asignada por DHCP.
+
+- [ ] Integrar `ESPmDNS` (`MDNS.begin("semaforo")` + servicio `_http._tcp`) cuando WiFi STA esté conectado
+- [ ] Validar resolución de `http://semaforo.local/` desde navegador en PC/móvil junto con SSE y API REST
+
+---
+
+## Sesión 13: Captive Portal en modo AP (`Semaforo-Setup`)
+**Objetivo:** Que al conectarse al WiFi AP del ESP32, el teléfono sugiera abrir automáticamente la web de configuración (`http://192.168.4.1/`).
+
+- [ ] Levantar `DNSServer` (~2 KB Flash) únicamente mientras está activo el modo AP, redirigiendo consultas a `192.168.4.1`
+- [ ] Procesar DNS de forma no bloqueante en el `loop`/`tick` y apagarlo al salir de modo AP
+- [ ] Validar en `nodemcu-32s` conectando desde teléfono sin credenciales STA previas
+
+---
+
+## Sesión 14: Modo nocturno (amarillo intermitente) y PWM (`ledc`)
+**Objetivo:** Sumar un estado/comando de destello amarillo y control de brillo de LEDs por PWM en `HardwareESP32`.
+
+- [ ] Extender el dominio (`EstadoSemaforo`, parser de comandos y `SemaforoLogica`) con el modo nocturno y tests en `native`
+- [ ] Implementar salida PWM con `ledc` en `HardwareESP32` sin afectar la API HAL ni la simulación Wokwi
+- [ ] Exponer el comando/control desde Serial, Web local y MQTT, y validar en `nodemcu-32s`
+
+---
+
+## Sesión 15: Credenciales MQTT en NVS (`ConfigSemaforo`)
+**Objetivo:** Sacar host, puerto, usuario y clave de `mqtt_secreto.h` hacia NVS para dar de alta múltiples dispositivos (`semaforo2`, etc.) sin recompilar.
+
+- [ ] Extender `ConfigSemaforo` y persistencia NVS para almacenar configuración MQTT con fallback seguro si no está configurada
+- [ ] Permitir editar/limpiar credenciales MQTT vía comandos y/o Web local (sin exponer la clave en texto plano en logs ni responses)
+- [ ] Validar en `nodemcu-32s` cambiando configuración en caliente y reconectando al broker
+
+---
+
+## Sesión 16: Actualizaciones OTA (*Over-The-Air*)
+**Objetivo:** Aprovechar las particiones A/B (`min_spiffs.csv`) para actualizar el firmware por red sin cable USB.
+
+- [ ] Implementar OTA local por WiFi (ej. `ArduinoOTA` o subida de `.bin` desde la web local)
+- [ ] Validar actualización completa en `nodemcu-32s` verificando que el firmware nuevo arranca y conserva NVS
+- [ ] *(Opcional)* Evaluar OTA remota descargando `.bin` desde Lightsail (analizar impacto en heap contiguo con TLS)
+
+---
+
+## Sesión 17: Autenticación en la Web Local
+**Objetivo:** Proteger los endpoints de escritura (`/api/comando` y `/api/config`) con usuario/clave HTTP o token.
+
+- [ ] Definir esquema de autenticación ligero compatible con la mini web y `EventSource` (SSE)
+- [ ] Proteger `/api/comando` y `/api/config` en `servidor_http.h` y actualizar `pagina_web.h`
+- [ ] Validar acceso autorizado y rechazo `401` ante peticiones sin credenciales en `nodemcu-32s`
+
+---
+
+## Sesión 18: Web en Internet con transporte adaptable
+**Objetivo:** Controlar y monitorear el semáforo desde una web alojada en Internet eligiendo el transporte según el contexto.
+
+- [ ] Definir arquitectura de selección de transporte: **Web Bluetooth** (cerca), **HTTP/SSE** (misma red, considerando *Mixed Content*) y **MQTT sobre WebSockets (`wss://`)** (Internet)
+- [ ] Habilitar WebSockets seguros (`wss://`) en Caddy + Mosquitto en Lightsail
+- [ ] Implementar cliente web mínimo y validar los transportes disponibles con el `nodemcu-32s`
+
+---
+
+## Sesión 19: Integración con Home Assistant y múltiples dispositivos (`mosquitto.acl`)
+**Objetivo:** Integrar el semáforo (y futuros dispositivos) con Home Assistant sin compartir credenciales individuales.
+
+- [ ] Crear usuario dedicado en `mosquitto.acl` (ej. `homeassistant` / `admin`) con `topic readwrite dispositivos/#`
+- [ ] Publicar configuración JSON de *MQTT Discovery* (`retain=true`) enlazada a los tópicos de estado, comando y LWT
+- [ ] Validar auto-descubrimiento, estado en vivo y control desde Home Assistant
 
