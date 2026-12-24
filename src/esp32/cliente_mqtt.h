@@ -28,6 +28,7 @@ private:
   char topicoEstado[96] = {0};
   char topicoComando[96] = {0};
   char topicoRespuesta[96] = {0};
+  char topicoDisponibilidad[96] = {0};
 
   static bool tieneConfigValida() {
     if (MQTT_HOST == nullptr || std::strlen(MQTT_HOST) == 0) return false;
@@ -53,6 +54,13 @@ private:
                   "dispositivos/%s/semaforo/comando", MQTT_USUARIO);
     std::snprintf(topicoRespuesta, sizeof(topicoRespuesta),
                   "dispositivos/%s/semaforo/respuesta", MQTT_USUARIO);
+    std::snprintf(topicoDisponibilidad, sizeof(topicoDisponibilidad),
+                  "dispositivos/%s/semaforo/disponibilidad", MQTT_USUARIO);
+  }
+
+  void publicarDisponibilidadOnline() {
+    if (!conectado || cliente == nullptr) return;
+    esp_mqtt_client_publish(cliente, topicoDisponibilidad, "online", 0, 1, 1);
   }
 
   void publicarEstadoActual() {
@@ -129,6 +137,12 @@ private:
       cfg.broker.verification.certificate = MQTT_CA_CERT;
       cfg.credentials.username = MQTT_USUARIO;
       cfg.credentials.authentication.password = MQTT_CLAVE;
+      cfg.session.keepalive = 15;
+      cfg.session.last_will.topic = topicoDisponibilidad;
+      cfg.session.last_will.msg = "offline";
+      cfg.session.last_will.msg_len = static_cast<int>(std::strlen("offline"));
+      cfg.session.last_will.qos = 1;
+      cfg.session.last_will.retain = 1;
 
       cliente = esp_mqtt_client_init(&cfg);
       if (cliente == nullptr) {
@@ -174,6 +188,9 @@ private:
       Serial.println(" B");
       Serial.print("MQTT: suscripto a ");
       Serial.println(topicoComando);
+      publicarDisponibilidadOnline();
+      Serial.print("MQTT: disponibilidad online en ");
+      Serial.println(topicoDisponibilidad);
       publicarEstadoActual();
     }
     if (evDesconectado) {
