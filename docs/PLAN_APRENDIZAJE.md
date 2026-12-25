@@ -31,7 +31,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 13:** Modo Nocturno (amarillo intermitente) y Brillo PWM (`ledc`)
 - [x] **Sesión 14:** Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
 - [x] **Sesión 15:** Web en Internet con transporte adaptable
-- [ ] **Sesión 16:** Integración con Home Assistant (`mosquitto.acl` + MQTT Discovery)
+- [x] **Sesión 16:** Integración con Home Assistant (`mosquitto.acl` + MQTT Discovery)
 
 ---
 
@@ -186,5 +186,5 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 **Objetivo:** Integrar el semáforo (y futuros dispositivos) con Home Assistant sin compartir credenciales individuales.
 
 - [x] **Usuario dedicado en `mosquitto.acl`:** Crear credenciales de integración (`topic readwrite dispositivos/#`) para no compartir las de `semaforo1` (validado con `homeassistant` en MQTT Explorer)
-- [ ] **MQTT Discovery en el firmware:** Publicar configuración JSON (`retain=true`) enlazada a estado, comando y LWT, y validar auto-descubrimiento y control desde Home Assistant
+- [x] **MQTT Discovery en el firmware:** Publicar configuración JSON (`retain=true`) enlazada a estado, comando y LWT (`src/mqtt/ha_discovery.h` con tests `native`), validado en `nodemcu-32s` y MQTT Explorer (`homeassistant`)
 
