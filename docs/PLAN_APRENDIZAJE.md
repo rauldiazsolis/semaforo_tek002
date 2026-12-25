@@ -177,7 +177,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 15: Web en Internet con transporte adaptable
 **Objetivo:** Controlar y monitorear el semáforo desde una web alojada en Internet eligiendo el transporte según el contexto.
 
-- [ ] **MQTT sobre WebSockets (`wss://`) en Lightsail:** Habilitar `wss://` vía Caddy + Mosquitto y validar conexión desde navegador
+- [x] **MQTT sobre WebSockets (`wss://`) en Lightsail:** Habilitar `wss://` vía Caddy + Mosquitto (`wss://mqtt.contax.ar:443/mqtt` + `127.0.0.1:9001` + `MemoryMax`) y validar conexión desde MQTT Explorer
 - [ ] **Cliente web adaptable:** Definir selección de transporte (Web Bluetooth / HTTP-SSE / `wss://`) e implementar cliente mínimo validado contra `nodemcu-32s`
 
 ---
