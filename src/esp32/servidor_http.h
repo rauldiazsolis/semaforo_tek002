@@ -23,6 +23,16 @@ private:
   bool modoAutoActual = false;
   char comandoPendiente[48] = {0};
   bool hayComando = false;
+  char webUsuario[33] = {0};
+  char webClave[65] = {0};
+
+  bool verificarAuth() {
+    if (wifi.obtenerEstado() == EstadoWifi::MODO_AP) return true;
+    if (webUsuario[0] == '\0' || webClave[0] == '\0') return true;
+    if (server.authenticate(webUsuario, webClave)) return true;
+    server.requestAuthentication(BASIC_AUTH, "Semaforo", "No autorizado");
+    return false;
+  }
 
   void encolarComando(const char *texto) {
     std::strncpy(comandoPendiente, texto, sizeof(comandoPendiente) - 1);
@@ -31,6 +41,7 @@ private:
   }
 
   void manejarGetRaiz() {
+    if (!verificarAuth()) return;
     server.send_P(200, "text/html; charset=utf-8", PAGINA_WEB_HTML);
   }
 
@@ -44,6 +55,7 @@ private:
   }
 
   void manejarGetEstado() {
+    if (!verificarAuth()) return;
     ConfigSemaforo cfg;
     almacen.cargar(cfg);
 
@@ -59,6 +71,7 @@ private:
   }
 
   void manejarPostComando() {
+    if (!verificarAuth()) return;
     String cuerpo = server.arg("plain");
     if (cuerpo.length() == 0 && server.hasArg("cmd")) {
       cuerpo = server.arg("cmd");
@@ -75,6 +88,7 @@ private:
   }
 
   void manejarGetConfig() {
+    if (!verificarAuth()) return;
     ConfigSemaforo cfg;
     almacen.cargar(cfg);
 
@@ -87,6 +101,7 @@ private:
   }
 
   void manejarPostConfig() {
+    if (!verificarAuth()) return;
     String rojo = server.arg("rojo");
     String amarillo = server.arg("amarillo");
     String verde = server.arg("verde");
@@ -158,6 +173,22 @@ public:
   ServidorHttpESP32(uint16_t puerto, IAlmacenConfig &almacenConfig,
                     WifiGestor &wifiGestor)
       : server(puerto), almacen(almacenConfig), wifi(wifiGestor) {}
+
+  void configurarAuth(const char *usuario, const char *clave) {
+    if (usuario == nullptr || clave == nullptr) {
+      limpiarAuth();
+      return;
+    }
+    std::strncpy(webUsuario, usuario, sizeof(webUsuario) - 1);
+    webUsuario[sizeof(webUsuario) - 1] = '\0';
+    std::strncpy(webClave, clave, sizeof(webClave) - 1);
+    webClave[sizeof(webClave) - 1] = '\0';
+  }
+
+  void limpiarAuth() {
+    webUsuario[0] = '\0';
+    webClave[0] = '\0';
+  }
 
   void iniciar() {
     server.on("/", HTTP_GET, [this]() { manejarGetRaiz(); });

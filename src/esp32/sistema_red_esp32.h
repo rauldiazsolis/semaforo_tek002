@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app/app_coordinador.h"
+#include "app/identidad_dispositivo.h"
 #include "esp32/almacen_nvs.h"
 #ifndef USAR_BLE
 #define USAR_BLE 0
@@ -12,13 +13,16 @@
 #include "esp32/canal_serial.h"
 #include "esp32/cliente_mqtt.h"
 #include "esp32/wifi_esp32.h"
+#include "mqtt/mqtt_comando.h"
 #include "semaforo/canal_multiplexor.h"
 #include "wifi/wifi_comando.h"
 #include "wifi/wifi_gestor.h"
 #include <Arduino.h>
+#include <ArduinoOTA.h>
 #include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <cstring>
+#include <esp_mac.h>
 
 #ifndef USAR_HTTPS
 #define USAR_HTTPS 0
@@ -49,15 +53,28 @@ private:
 
   CanalMultiplexor canalMux;
   DNSServer dnsServer;
+  char deviceId[24] = "semaforo";
+  char nombreApBuf[24] = "Semaforo-Setup";
   bool mdnsIniciado = false;
   bool dnsIniciado = false;
+  bool otaIniciado = false;
 
-  const char *obtenerHostnameMdns() const {
-    if (MQTT_USUARIO != nullptr && std::strlen(MQTT_USUARIO) > 0 &&
-        std::strcmp(MQTT_USUARIO, "TU-USUARIO") != 0) {
-      return MQTT_USUARIO;
+  const char *obtenerHostnameMdns() const { return deviceId; }
+
+  void inicializarIdentidad() {
+    uint8_t mac[6] = {0};
+    if (esp_read_mac(mac, ESP_MAC_WIFI_STA) == ESP_OK) {
+      formatearDeviceId(mac, deviceId, sizeof(deviceId));
+      formatearNombreAp(mac, nombreApBuf, sizeof(nombreApBuf));
     }
-    return "semaforo";
+    clienteMqtt.establecerDeviceId(deviceId);
+    Serial.print("Dispositivo: ");
+    Serial.print(deviceId);
+    Serial.print(" | AP: ");
+    Serial.print(nombreApBuf);
+    Serial.print(" | mDNS: http://");
+    Serial.print(deviceId);
+    Serial.println(".local/");
   }
 
   void iniciarMdns() {
@@ -118,6 +135,37 @@ private:
     }
   }
 
+  void iniciarOta() {
+    if (otaIniciado) return;
+    ArduinoOTA.setHostname(deviceId);
+    ArduinoOTA.onStart([]() { Serial.println("OTA: iniciando actualizacion..."); });
+    ArduinoOTA.onEnd([]() { Serial.println("OTA: completado, reiniciando..."); });
+    ArduinoOTA.onError([](ota_error_t error) {
+      Serial.print("OTA: error (");
+      Serial.print(error);
+      Serial.println(")");
+    });
+    ArduinoOTA.begin();
+    otaIniciado = true;
+    Serial.print("OTA: listo en ");
+    Serial.print(deviceId);
+    Serial.println(".local:3232");
+  }
+
+  void detenerOta() {
+    if (!otaIniciado) return;
+    ArduinoOTA.end();
+    otaIniciado = false;
+  }
+
+  void actualizarOta(EstadoWifi estado) {
+    if (estado == EstadoWifi::CONECTADO_STA) {
+      iniciarOta();
+    } else {
+      detenerOta();
+    }
+  }
+
   void imprimirEstadoWifi(EstadoWifi estado) {
     switch (estado) {
     case EstadoWifi::CONECTANDO_STA:
@@ -128,7 +176,9 @@ private:
       Serial.println(WiFi.localIP());
       break;
     case EstadoWifi::MODO_AP:
-      Serial.print("WiFi: modo AP 'Semaforo-Setup' IP: ");
+      Serial.print("WiFi: modo AP '");
+      Serial.print(nombreApBuf);
+      Serial.print("' IP: ");
       Serial.println(WiFi.softAPIP());
       break;
     case EstadoWifi::INACTIVO:
@@ -166,27 +216,120 @@ private:
     imprimirEstadoWifi(wifiGestor.obtenerEstado());
   }
 
+  void procesarComandoMqttExterno() {
+    char buffer[184] = {0};
+    bool hayCmd = false;
+#if USAR_BLE
+    hayCmd = canalBle.leerComandoMqtt(buffer, sizeof(buffer));
+#endif
+    if (!hayCmd) {
+      hayCmd = canalSerial.leerComandoMqtt(buffer, sizeof(buffer));
+    }
+    if (!hayCmd) return;
+
+    ComandoMqttConfig cmd = parsearComandoMqtt(buffer);
+    if (!cmd.valido) {
+      Serial.println(
+          "MQTT: comando invalido. Use MQTT:<host>,<puerto>,<usuario>,<clave> o MQTT:CLEAR");
+      return;
+    }
+
+    ConfigSemaforo cfg;
+    almacenNvs.cargar(cfg);
+
+    if (cmd.limpiar) {
+      cfg.limpiarMqtt();
+      almacenNvs.guardar(cfg);
+      clienteMqtt.limpiarConfig();
+      Serial.println("MQTT: configuracion borrada de NVS");
+    } else {
+      cfg.establecerMqtt(cmd.host, cmd.puerto, cmd.usuario, cmd.clave);
+      almacenNvs.guardar(cfg);
+      clienteMqtt.configurar(cfg.mqttHost, cfg.mqttPuerto, cfg.mqttUsuario,
+                             cfg.mqttClave);
+      Serial.print("MQTT: configuracion guardada para ");
+      Serial.print(cfg.mqttUsuario);
+      Serial.print("@");
+      Serial.print(cfg.mqttHost);
+      Serial.print(":");
+      Serial.println(cfg.mqttPuerto);
+    }
+
+    if (mdnsIniciado) {
+      detenerMdns();
+      iniciarMdns();
+    }
+  }
+
+  void procesarComandoWebExterno() {
+    char buffer[112] = {0};
+    bool hayCmd = false;
+#if USAR_BLE
+    hayCmd = canalBle.leerComandoWeb(buffer, sizeof(buffer));
+#endif
+    if (!hayCmd) {
+      hayCmd = canalSerial.leerComandoWeb(buffer, sizeof(buffer));
+    }
+    if (!hayCmd) return;
+
+    ComandoWebAuth cmd = parsearComandoWebAuth(buffer);
+    if (!cmd.valido) {
+      Serial.println(
+          "Web: comando invalido. Use WEB:<usuario>,<clave> o WEB:CLEAR");
+      return;
+    }
+
+    ConfigSemaforo cfg;
+    almacenNvs.cargar(cfg);
+
+    if (cmd.limpiar) {
+      cfg.limpiarWebAuth();
+      almacenNvs.guardar(cfg);
+#if !USAR_HTTPS
+      servidorWeb.limpiarAuth();
+#endif
+      Serial.println("Web: autenticacion desactivada");
+    } else {
+      cfg.establecerWebAuth(cmd.usuario, cmd.clave);
+      almacenNvs.guardar(cfg);
+#if !USAR_HTTPS
+      servidorWeb.configurarAuth(cfg.webUsuario, cfg.webClave);
+#endif
+      Serial.print("Web: autenticacion configurada para usuario ");
+      Serial.println(cfg.webUsuario);
+    }
+  }
+
 public:
-  SistemaRedESP32(const char *nombreBle = "Semaforo-TEK002",
-                  const char *nombreAp = "Semaforo-Setup")
+  SistemaRedESP32(const char *nombreBle = "Semaforo",
+                  const char *nombreAp = "Semaforo")
       :
 #if USAR_BLE
         canalBle(nombreBle),
 #endif
-        wifiGestor(hardwareWifi, 10000, nombreAp),
+        wifiGestor(hardwareWifi, 10000, nombreApBuf),
 #if USAR_HTTPS
         servidorWeb(almacenNvs, wifiGestor)
 #else
         servidorWeb(80, almacenNvs, wifiGestor)
 #endif
   {
+    if (nombreAp != nullptr && nombreAp[0] != '\0') {
+      std::strncpy(nombreApBuf, nombreAp, sizeof(nombreApBuf) - 1);
+      nombreApBuf[sizeof(nombreApBuf) - 1] = '\0';
+    }
+#if !USAR_BLE
+    (void)nombreBle;
+#endif
   }
 
   ICanalComandos &canal() { return canalMux; }
   IAlmacenConfig &almacen() { return almacenNvs; }
 
   void iniciar(AppCoordinador &app, ICanalComandos *canalBoton = nullptr) {
+    inicializarIdentidad();
 #if USAR_BLE
+    canalBle.establecerNombre(nombreApBuf);
     canalBle.iniciar();
 #endif
     canalSerial.notificarMensaje(TEXTO_BIENVENIDA_CANAL);
@@ -202,6 +345,20 @@ public:
 
     ConfigSemaforo cfg;
     almacenNvs.cargar(cfg);
+    if (cfg.tieneMqtt()) {
+      clienteMqtt.configurar(cfg.mqttHost, cfg.mqttPuerto, cfg.mqttUsuario,
+                             cfg.mqttClave);
+    }
+#if !USAR_HTTPS
+    if (cfg.tieneWebAuth()) {
+      servidorWeb.configurarAuth(cfg.webUsuario, cfg.webClave);
+      Serial.print("Web: autenticacion activa para usuario ");
+      Serial.println(cfg.webUsuario);
+    } else {
+      Serial.println(
+          "Web: sin autenticacion. Envie WEB:<usuario>,<clave> para protegerla");
+    }
+#endif
     wifiGestor.iniciar(cfg.ssid, cfg.password);
     imprimirEstadoWifi(wifiGestor.obtenerEstado());
 
@@ -214,11 +371,16 @@ public:
   }
 
   void tick(bool huboLongClick) {
+    if (otaIniciado) {
+      ArduinoOTA.handle();
+    }
     if (dnsIniciado) {
       dnsServer.processNextRequest();
     }
     servidorWeb.tick();
     procesarComandoWifiExterno();
+    procesarComandoMqttExterno();
+    procesarComandoWebExterno();
 
     if (huboLongClick) {
       wifiGestor.alternarModoAP();
@@ -226,6 +388,7 @@ public:
       imprimirEstadoWifi(estado);
       actualizarMdns(estado);
       actualizarDnsCaptive(estado);
+      actualizarOta(estado);
     }
 
     bool cambioWifi = wifiGestor.tick();
@@ -234,6 +397,7 @@ public:
       imprimirEstadoWifi(estado);
       actualizarMdns(estado);
       actualizarDnsCaptive(estado);
+      actualizarOta(estado);
     }
 
     clienteMqtt.tick(wifiGestor.obtenerEstado() == EstadoWifi::CONECTADO_STA);

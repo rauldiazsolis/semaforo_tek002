@@ -1,5 +1,6 @@
 #pragma once
 
+#include "app/identidad_dispositivo.h"
 #include "esp32/mqtt_secreto.h"
 #include "semaforo/semaforo_canal.h"
 #include <Arduino.h>
@@ -25,14 +26,19 @@ private:
   EstadoSemaforo ultimoEstado = EstadoSemaforo::ROJO;
   bool ultimoModoAuto = false;
 
-  char topicoEstado[96] = {0};
-  char topicoComando[96] = {0};
-  char topicoRespuesta[96] = {0};
-  char topicoDisponibilidad[96] = {0};
+  char host[65] = {0};
+  uint16_t puerto = 8883;
+  char usuario[33] = {0};
+  char clave[65] = {0};
+  char deviceId[24] = "semaforo";
 
-  static bool tieneConfigValida() {
-    if (MQTT_HOST == nullptr || std::strlen(MQTT_HOST) == 0) return false;
-    return std::strcmp(MQTT_HOST, "TU-CLUSTER.s1.eu.hivemq.cloud") != 0;
+  char topicoEstado[128] = {0};
+  char topicoComando[128] = {0};
+  char topicoRespuesta[128] = {0};
+  char topicoDisponibilidad[128] = {0};
+
+  bool tieneConfigValida() const {
+    return host[0] != '\0' && usuario[0] != '\0' && puerto > 0;
   }
 
   static const char *nombreEstado(EstadoSemaforo estado) {
@@ -50,14 +56,14 @@ private:
   }
 
   void construirTopicos() {
-    std::snprintf(topicoEstado, sizeof(topicoEstado),
-                  "dispositivos/%s/semaforo/estado", MQTT_USUARIO);
-    std::snprintf(topicoComando, sizeof(topicoComando),
-                  "dispositivos/%s/semaforo/comando", MQTT_USUARIO);
-    std::snprintf(topicoRespuesta, sizeof(topicoRespuesta),
-                  "dispositivos/%s/semaforo/respuesta", MQTT_USUARIO);
-    std::snprintf(topicoDisponibilidad, sizeof(topicoDisponibilidad),
-                  "dispositivos/%s/semaforo/disponibilidad", MQTT_USUARIO);
+    formatearTopicoMqtt(usuario, deviceId, "estado", topicoEstado,
+                        sizeof(topicoEstado));
+    formatearTopicoMqtt(usuario, deviceId, "comando", topicoComando,
+                        sizeof(topicoComando));
+    formatearTopicoMqtt(usuario, deviceId, "respuesta", topicoRespuesta,
+                        sizeof(topicoRespuesta));
+    formatearTopicoMqtt(usuario, deviceId, "disponibilidad",
+                        topicoDisponibilidad, sizeof(topicoDisponibilidad));
   }
 
   void publicarDisponibilidadOnline() {
@@ -125,7 +131,8 @@ private:
     if (!tieneConfigValida()) {
       if (!avisoSinConfig) {
         avisoSinConfig = true;
-        Serial.println("MQTT: configure src/esp32/mqtt_secreto.h para conectar");
+        Serial.println(
+            "MQTT: sin configurar. Envie MQTT:<host>,<puerto>,<usuario>,<clave>");
       }
       return;
     }
@@ -133,12 +140,12 @@ private:
     if (cliente == nullptr) {
       construirTopicos();
       esp_mqtt_client_config_t cfg = {};
-      cfg.broker.address.hostname = MQTT_HOST;
+      cfg.broker.address.hostname = host;
       cfg.broker.address.transport = MQTT_TRANSPORT_OVER_SSL;
-      cfg.broker.address.port = static_cast<uint32_t>(MQTT_PUERTO);
+      cfg.broker.address.port = static_cast<uint32_t>(puerto);
       cfg.broker.verification.certificate = MQTT_CA_CERT;
-      cfg.credentials.username = MQTT_USUARIO;
-      cfg.credentials.authentication.password = MQTT_CLAVE;
+      cfg.credentials.username = usuario;
+      cfg.credentials.authentication.password = clave;
       cfg.session.keepalive = 15;
       cfg.session.last_will.topic = topicoDisponibilidad;
       cfg.session.last_will.msg = "offline";
@@ -165,9 +172,9 @@ private:
 
     iniciado = true;
     Serial.print("MQTT: conectando por TLS a ");
-    Serial.print(MQTT_HOST);
+    Serial.print(host);
     Serial.print(":");
-    Serial.print(MQTT_PUERTO);
+    Serial.print(puerto);
     Serial.print(" | Heap: ");
     Serial.print(ESP.getFreeHeap());
     Serial.print(" B | MaxAlloc: ");
@@ -180,6 +187,20 @@ private:
     esp_mqtt_client_stop(cliente);
     iniciado = false;
     conectado = false;
+  }
+
+  void destruirCliente() {
+    if (cliente == nullptr) return;
+    if (iniciado) {
+      esp_mqtt_client_stop(cliente);
+    }
+    esp_mqtt_client_destroy(cliente);
+    cliente = nullptr;
+    iniciado = false;
+    conectado = false;
+    evConectado = false;
+    evDesconectado = false;
+    evError = false;
   }
 
   void procesarEventosSerial() {
@@ -207,6 +228,47 @@ private:
 
 public:
   bool estaConectado() const { return conectado; }
+  const char *obtenerUsuario() const { return usuario; }
+
+  void establecerDeviceId(const char *id) {
+    if (id == nullptr || id[0] == '\0') return;
+    std::strncpy(deviceId, id, sizeof(deviceId) - 1);
+    deviceId[sizeof(deviceId) - 1] = '\0';
+  }
+
+  void configurar(const char *nuevoHost, uint16_t nuevoPuerto,
+                  const char *nuevoUsuario, const char *nuevaClave) {
+    destruirCliente();
+    avisoSinConfig = false;
+    if (nuevoHost == nullptr) {
+      host[0] = '\0';
+    } else {
+      std::strncpy(host, nuevoHost, sizeof(host) - 1);
+      host[sizeof(host) - 1] = '\0';
+    }
+    puerto = nuevoPuerto;
+    if (nuevoUsuario == nullptr) {
+      usuario[0] = '\0';
+    } else {
+      std::strncpy(usuario, nuevoUsuario, sizeof(usuario) - 1);
+      usuario[sizeof(usuario) - 1] = '\0';
+    }
+    if (nuevaClave == nullptr) {
+      clave[0] = '\0';
+    } else {
+      std::strncpy(clave, nuevaClave, sizeof(clave) - 1);
+      clave[sizeof(clave) - 1] = '\0';
+    }
+  }
+
+  void limpiarConfig() {
+    destruirCliente();
+    avisoSinConfig = false;
+    host[0] = '\0';
+    puerto = 8883;
+    usuario[0] = '\0';
+    clave[0] = '\0';
+  }
 
   bool leerComando(char *buffer, std::size_t maxLen) override {
     if (buffer == nullptr || maxLen == 0) return false;

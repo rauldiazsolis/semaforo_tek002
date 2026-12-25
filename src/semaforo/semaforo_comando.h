@@ -26,14 +26,16 @@ enum class TipoComando {
 };
 
 inline constexpr const char *TEXTO_AYUDA_COMANDOS =
-    "Comandos disponibles:\n"
-    "  NEXT                    - Avanza al siguiente estado\n"
-    "  SET:ROJO|AMARILLO|VERDE|NOCTURNO - Fija el estado en manual\n"
-    "  AUTO:1 | AUTO:0         - Activa o desactiva modo auto\n"
-    "  TIEMPOS:<r>,<a>,<v>     - Duraciones en ms (> 0)\n"
-    "  BRILLO:<0..100>         - Brillo PWM en porcentaje\n"
-    "  WIFI:<ssid>,<pass>      - Configura red WiFi\n"
-    "  HELP | ?                - Muestra esta ayuda";
+    "Comandos:\n"
+    "  NEXT - Siguiente estado\n"
+    "  SET:ROJO|AMARILLO|VERDE|NOCTURNO - Fija estado\n"
+    "  AUTO:1|0 - Modo auto\n"
+    "  TIEMPOS:<r>,<a>,<v> - Duraciones ms (>0)\n"
+    "  BRILLO:<0..100> - Brillo PWM (%)\n"
+    "  WIFI:<ssid>,<pass> - Configura WiFi\n"
+    "  MQTT:<host>,<p>,<u>,<k>|CLEAR - Configura MQTT\n"
+    "  WEB:<user>,<pass>|CLEAR - Auth Web local\n"
+    "  HELP|? - Ayuda";
 
 inline constexpr const char *TEXTO_ERROR_COMANDO =
     "ERROR: comando invalido. Envie HELP o ?";

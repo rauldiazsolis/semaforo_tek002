@@ -26,6 +26,9 @@
 11. **Mutaciones explícitas y `enum class`:**
     - Evitar llamadas con efectos secundarios (que cambian estado) dentro de condiciones `if` (especialmente combinadas con `&&` o `||`); ejecutarlas antes o dentro del bloque `{ ... }`, o documentar explícitamente por qué si hiciera falta.
     - Preferir siempre `enum class` sobre `enum` clásico y despacharlos con `switch` cubriendo todos sus casos.
+12. **Seguridad de canales y comandos:**
+   - Restringir comandos sensibles (credenciales `WIFI:`/`MQTT:`, borrado de configuración o actualizaciones OTA) a canales físicos/de proximidad (Serial/BLE) o endpoints locales autenticados; **nunca** exponerlos por MQTT ni por `/api/comando`.
+   - Mantener actualizada la tabla **Matriz de Comandos y Permisos por Canal** en `README.md` cada vez que se agregue o cambie un comando o canal.
 
 ## 3. Pirámide de Testing
 11. **Tres niveles de verificación:**
