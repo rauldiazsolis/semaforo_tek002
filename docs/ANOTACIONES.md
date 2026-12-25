@@ -32,4 +32,5 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [ ] **Bug menor en `canal_ble.h` (`NOCTURNO`):** Agregar `case EstadoSemaforo::NOCTURNO: return "NOCTURNO";` en `nombreCortoEstado()` (hoy reportaría `"DESCONOCIDO"` por BLE).
 - [ ] **Renombrar `mqtt_secreto.h` → `mqtt_ca_cert.h` versionado en Git:** Como solo contiene el certificado raíz público ISRG Root X1, ya no hace falta archivo local ignorado por Git.
 - [ ] **Revisar modelo de credenciales/tópicos MQTT al integrar HA/SH:** Reevaluar si conviene `1 usuario` dueño para varias placas vs `1 credencial` por placa, y si el prefijo `dispositivos/` debería ser configurable en NVS cuando integremos Home Assistant / Smart Home.
+- [ ] **Reemplazar HTTP Basic Auth por login HTML propio con Logout:** Evaluar formulario de login con cookie/token (permite Logout real en navegador y funciona dentro del Captive Portal de `MODO_AP` si se decide exigir auth también en acceso físico al AP).
 
