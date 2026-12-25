@@ -269,6 +269,9 @@
       client.on('connect', () => {
         setConnStatus('Conectado (WSS)', 'ok');
         emptyEl.textContent = 'Esperando mensajes de tus dispositivos...';
+        if (window.PasswordCredential && navigator.credentials?.store) {
+          try { navigator.credentials.store(new PasswordCredential({ id: username, password })); } catch {}
+        }
         client.subscribe([base + 'estado', base + 'disponibilidad', base + 'respuesta'], { qos: 1 });
       });
 
