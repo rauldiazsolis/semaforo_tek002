@@ -32,6 +32,9 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 14:** Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
 - [x] **Sesión 15:** Web en Internet con transporte adaptable
 - [x] **Sesión 16:** Integración con Home Assistant (`mosquitto.acl` + MQTT Discovery)
+- [ ] **Sesión 17:** Robustez y Operación 24/7 (`NVS`, `WDT`, `Keepalive` y `SSE`)
+- [ ] **Sesión 18:** Seguridad y UX Web Avanzada (`Login HTML` y modelo MQTT)
+- [ ] **Sesión 19:** Hardware, Ecosistema y Herramientas (`RF`, `Tuya`, `PlatformIO`)
 
 ---
 
@@ -187,4 +190,31 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 - [x] **Usuario dedicado en `mosquitto.acl`:** Crear credenciales de integración (`topic readwrite dispositivos/#`) para no compartir las de `semaforo1` (validado con `homeassistant` en MQTT Explorer)
 - [x] **MQTT Discovery en el firmware:** Publicar configuración JSON (`retain=true`) enlazada a estado, comando y LWT (`src/mqtt/ha_discovery.h` con tests `native`), validado en `nodemcu-32s` y MQTT Explorer (`homeassistant`)
+
+---
+
+## Sesión 17: Robustez y Operación 24/7 (`NVS`, `WDT`, `Keepalive` y `SSE`)
+**Objetivo:** Optimizar la durabilidad de la flash, la estabilidad continua y el desacoplamiento de pruebas en PC.
+
+- [ ] **Estrategia NVS (`dirty` diferido + namespaces):** Guardar de inmediato credenciales (`WIFI:`, `MQTT:`, `WEB:`), diferir con debounce (~2–5 s) cambios frecuentes (estado/brillo) para cuidar la flash y separar namespaces (red vs semáforo)
+- [ ] **Hardware Watchdog (WDT) + tests `native` MQTT:** Agregar *watchdog* para operación 24/7 y extraer el armado restante de tópicos/payloads MQTT a C++ puro testeable en PC
+- [ ] **Keepalive MQTT configurable:** Hacer que `cfg.session.keepalive` (hoy `15 s` fijo) dependa del entorno (`platformio.ini`) o de NVS
+- [ ] **Cache de tiempos en SSE:** Evitar que `enviarEventoSse()` en `servidor_http.h` lea NVS (`almacen.cargar(cfg)`) en cada cambio de estado
+
+---
+
+## Sesión 18: Seguridad y UX Web Avanzada (`Login HTML` y modelo MQTT)
+**Objetivo:** Mejorar la experiencia de autenticación web y revisar el modelo de credenciales/tópicos MQTT.
+
+- [ ] **Login HTML propio con Logout:** Reemplazar HTTP Basic Auth por formulario HTML con cookie/token (permite Logout real en navegador y es compatible con el Captive Portal de `MODO_AP`)
+- [ ] **Modelo de credenciales y tópicos MQTT:** Reevaluar 1 usuario dueño para varias placas vs 1 credencial por placa, y si conviene un prefijo de tópicos configurable en NVS (para HA/SH)
+
+---
+
+## Sesión 19: Hardware, Ecosistema y Herramientas (`RF`, `Tuya`, `PlatformIO`)
+**Objetivo:** Cerrar las dudas de alimentación, integraciones propietarias y uso diario de PlatformIO.
+
+- [ ] **Mitigación de picos RF (`setSleep(false)`):** Evaluar capacitor (`100–470 µF` entre `3V3` y `GND`), cable USB corto o `WiFi.setTxPower(WIFI_POWER_11dBm)` ante parpadeo rápido de LEDs
+- [ ] **Compatibilidad con SmartLife / Tuya:** Investigación conceptual sobre Tuya SDK propietario vs alternativas abiertas (Home Assistant / Matter)
+- [ ] **PlatformIO IDE y puertos serie:** Repasar botones/tasks de la barra inferior (`nodemcu-32s` vs `native`) y selección de puerto (`Auto` vs manual / filtros por VID:PID)
 
