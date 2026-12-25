@@ -2,6 +2,7 @@
 
 #include "app/identidad_dispositivo.h"
 #include "esp32/mqtt_ca_cert.h"
+#include "mqtt/ha_discovery.h"
 #include "semaforo/semaforo_canal.h"
 #include <Arduino.h>
 #include <cstdio>
@@ -69,6 +70,27 @@ private:
   void publicarDisponibilidadOnline() {
     if (!conectado || cliente == nullptr) return;
     esp_mqtt_client_publish(cliente, topicoDisponibilidad, "online", 0, 1, 1);
+  }
+
+  void publicarDiscoveryHA() {
+    if (!conectado || cliente == nullptr) return;
+
+    char topico[96];
+    char payload[512];
+
+    if (formatearTopicoDiscoveryHA("select", deviceId, "estado", topico,
+                                   sizeof(topico)) &&
+        construirDiscoveryEstadoJson(usuario, deviceId, payload,
+                                     sizeof(payload))) {
+      esp_mqtt_client_publish(cliente, topico, payload, 0, 1, 1);
+    }
+
+    if (formatearTopicoDiscoveryHA("switch", deviceId, "auto", topico,
+                                   sizeof(topico)) &&
+        construirDiscoveryAutoJson(usuario, deviceId, payload,
+                                   sizeof(payload))) {
+      esp_mqtt_client_publish(cliente, topico, payload, 0, 1, 1);
+    }
   }
 
   void publicarEstadoActual() {
@@ -214,6 +236,8 @@ private:
       publicarDisponibilidadOnline();
       Serial.print("MQTT: disponibilidad online en ");
       Serial.println(topicoDisponibilidad);
+      publicarDiscoveryHA();
+      Serial.println("MQTT: discovery Home Assistant publicado");
       publicarEstadoActual();
     }
     if (evDesconectado) {
