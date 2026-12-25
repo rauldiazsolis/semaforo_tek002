@@ -30,7 +30,6 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 - [ ] **Evitar lectura NVS en cada evento SSE:** Hoy `enviarEventoSse()` en `servidor_http.h` llama a `almacen.cargar(cfg)` en cada cambio de estado; evaluar mantener los tiempos cacheados en memoria.
 - [ ] **Estrategia de guardado en NVS (`dirty` diferido + separar dominios):** Guardar de inmediato cambios críticos/poco frecuentes (`WIFI:`, `MQTT:`), usar `dirty` + debounce (~2–5 s) para cambios frecuentes (estado/brillo/slider) para cuidar la flash, y evaluar separar namespaces NVS (red vs semáforo).
 - [ ] **Bug menor en `canal_ble.h` (`NOCTURNO`):** Agregar `case EstadoSemaforo::NOCTURNO: return "NOCTURNO";` en `nombreCortoEstado()` (hoy reportaría `"DESCONOCIDO"` por BLE).
-- [ ] **Renombrar `mqtt_secreto.h` → `mqtt_ca_cert.h` versionado en Git:** Como solo contiene el certificado raíz público ISRG Root X1, ya no hace falta archivo local ignorado por Git.
 - [ ] **Revisar modelo de credenciales/tópicos MQTT al integrar HA/SH:** Reevaluar si conviene `1 usuario` dueño para varias placas vs `1 credencial` por placa, y si el prefijo `dispositivos/` debería ser configurable en NVS cuando integremos Home Assistant / Smart Home.
 - [ ] **Reemplazar HTTP Basic Auth por login HTML propio con Logout:** Evaluar formulario de login con cookie/token (permite Logout real en navegador y funciona dentro del Captive Portal de `MODO_AP` si se decide exigir auth también en acceso físico al AP).
 

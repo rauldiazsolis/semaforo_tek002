@@ -30,7 +30,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 12:** Descubrimiento y UX en Red Local (`mDNS` + `Captive Portal`)
 - [x] **Sesión 13:** Modo Nocturno (amarillo intermitente) y Brillo PWM (`ledc`)
 - [x] **Sesión 14:** Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
-- [ ] **Sesión 15:** Web en Internet con transporte adaptable
+- [x] **Sesión 15:** Web en Internet con transporte adaptable
 - [ ] **Sesión 16:** Integración con Home Assistant (`mosquitto.acl` + MQTT Discovery)
 
 ---
@@ -177,8 +177,8 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 ## Sesión 15: Web en Internet con transporte adaptable
 **Objetivo:** Controlar y monitorear el semáforo desde una web alojada en Internet eligiendo el transporte según el contexto.
 
-- [ ] **MQTT sobre WebSockets (`wss://`) en Lightsail:** Habilitar `wss://` vía Caddy + Mosquitto y validar conexión desde navegador
-- [ ] **Cliente web adaptable:** Definir selección de transporte (Web Bluetooth / HTTP-SSE / `wss://`) e implementar cliente mínimo validado contra `nodemcu-32s`
+- [x] **MQTT sobre WebSockets (`wss://`) en Lightsail:** Habilitar `wss://` vía Caddy + Mosquitto (`wss://mqtt.contax.ar:443/mqtt` + `127.0.0.1:9001` + `MemoryMax`) y validar conexión desde MQTT Explorer
+- [x] **Cliente web adaptable:** Implementado cliente web estático `web/index.html` por `wss://mqtt.contax.ar:443/mqtt` (multi-dispositivo, LWT, brillo PWM y logout real) publicado vía GitHub Pages
 
 ---
 

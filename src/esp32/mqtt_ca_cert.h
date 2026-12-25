@@ -1,11 +1,7 @@
 #pragma once
 
-// Copiar este archivo como `mqtt_secreto.h` (ignorado por Git).
-// Host, puerto, usuario y clave se configuran en runtime en NVS mediante:
-//   MQTT:<host>,<puerto>,<usuario>,<clave>
-// Este archivo solo conserva el certificado raiz publico (CA) para TLS.
-
-// Certificado raiz ISRG Root X1 (Let's Encrypt / HiveMQ Cloud)
+// Certificado raiz publico ISRG Root X1 (Let's Encrypt / HiveMQ Cloud).
+// Es informacion publica (no secreta) usada para validar TLS en MQTT.
 inline constexpr const char *MQTT_CA_CERT = R"EOF(
 -----BEGIN CERTIFICATE-----
 MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "app/identidad_dispositivo.h"
-#include "esp32/mqtt_secreto.h"
+#include "esp32/mqtt_ca_cert.h"
 #include "semaforo/semaforo_canal.h"
 #include <Arduino.h>
 #include <cstdio>

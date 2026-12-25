@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semáforo ESP32 — Panel MQTT (WSS)</title>
+  <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #0f1216; color: #f0f2f5; }
+    .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #1a1f27; border: 1px solid #2b323d; border-radius: 12px; padding: 16px; }
+    h1 { margin: 0 0 6px; font-size: 1.3rem; }
+    h2 { margin: 0; font-size: 1.05rem; }
+    .sub { margin: 0 0 12px; font-size: .85rem; color: #9aa4b2; }
+    .row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: .8rem; color: #9aa4b2; margin-bottom: 4px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #303846;
+      background: #0d1117; color: #f0f2f5; font-size: .9rem;
+    }
+    .actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    button {
+      border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600;
+      cursor: pointer; background: #2d333b; color: #fff; font-size: .85rem;
+    }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: #2f81f7; }
+    .btn-danger { background: #b42318; }
+    .btn-r { background: #b42318; }
+    .btn-a { background: #b54708; }
+    .btn-v { background: #027a48; }
+    .btn-n { background: #9a6700; }
+    .status-pill {
+      font-size: .8rem; padding: 4px 10px; border-radius: 999px;
+      background: #2b323d; color: #d0d7de;
+    }
+    .status-pill.ok { background: #0f3d26; color: #7ee787; }
+    .status-pill.err { background: #4c1d1d; color: #ff7b72; }
+    .status-pill.warn { background: #4a3500; color: #f2cc60; }
+    .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .dev-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .badges { display: flex; gap: 6px; }
+    .semaforo {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: #0d0f12; padding: 14px; border-radius: 14px; width: 84px; margin: 0 auto 14px;
+    }
+    .luz { width: 44px; height: 44px; border-radius: 50%; background: #2a2f37; opacity: .25; transition: .15s; }
+    .luz.rojo.on { background: #ff3b30; opacity: 1; box-shadow: 0 0 16px #ff3b30; }
+    .luz.amarillo.on { background: #ffcc00; opacity: 1; box-shadow: 0 0 16px #ffcc00; }
+    .luz.amarillo.blink { background: #ffcc00; opacity: 1; box-shadow: 0 0 16px #ffcc00; animation: blink 1s steps(1, end) infinite; }
+    .luz.verde.on { background: #34c759; opacity: 1; box-shadow: 0 0 16px #34c759; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .25; } }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .btn-full { grid-column: span 2; }
+    .slider-box { margin-top: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: .8rem; color: #9aa4b2; }
+    input[type="range"] { width: 100%; margin-top: 4px; accent-color: #2f81f7; }
+    .resp { margin-top: 10px; font-size: .78rem; color: #9aa4b2; min-height: 1.2em; white-space: pre-wrap; word-break: break-word; }
+    .empty { text-align: center; color: #9aa4b2; font-size: .9rem; padding: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Semáforo ESP32 — Panel Remoto (WSS)</h1>
+      <p class="sub">Control multi-dispositivo por MQTT sobre WebSockets TLS. No se guarda la contraseña.</p>
+      <form id="login-form">
+        <div class="row">
+          <div>
+            <label for="url">Broker WSS URL</label>
+            <input id="url" type="text" value="wss://mqtt.contax.ar:443/mqtt" required>
+          </div>
+          <div>
+            <label for="user">Usuario</label>
+            <input id="user" type="text" autocomplete="username" required>
+          </div>
+          <div>
+            <label for="pass">Contraseña</label>
+            <input id="pass" type="password" autocomplete="current-password" required>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-connect" type="submit" class="btn-primary">Conectar</button>
+          <button id="btn-disconnect" type="button" class="btn-danger" disabled>Desconectar</button>
+          <span id="conn-status" class="status-pill">Desconectado</span>
+        </div>
+      </form>
+    </div>
+
+    <div id="devices" class="devices"></div>
+    <div id="empty" class="card empty">Conectate para descubrir tus semáforos automáticamente.</div>
+  </div>
+
+  <script>
+    const LS_URL = 'semaforo_wss_url';
+    const LS_USER = 'semaforo_wss_user';
+
+    const urlInput = document.getElementById('url');
+    const userInput = document.getElementById('user');
+    const passInput = document.getElementById('pass');
+    const btnConnect = document.getElementById('btn-connect');
+    const btnDisconnect = document.getElementById('btn-disconnect');
+    const connStatus = document.getElementById('conn-status');
+    const devicesEl = document.getElementById('devices');
+    const emptyEl = document.getElementById('empty');
+
+    urlInput.value = localStorage.getItem(LS_URL) || 'wss://mqtt.contax.ar:443/mqtt';
+    userInput.value = localStorage.getItem(LS_USER) || '';
+
+    let client = null;
+    let currentUser = '';
+    const devices = new Map();
+
+    function setConnStatus(text, kind) {
+      connStatus.textContent = text;
+      connStatus.className = 'status-pill' + (kind ? ' ' + kind : '');
+    }
+
+    function sendCmd(deviceId, cmd) {
+      if (!client || !client.connected) return;
+      const topic = `dispositivos/${currentUser}/${deviceId}/semaforo/comando`;
+      client.publish(topic, cmd, { qos: 1 });
+    }
+
+    function makeBtn(label, cls, onClick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      if (cls) b.className = cls;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    function getOrCreateCard(deviceId) {
+      if (devices.has(deviceId)) return devices.get(deviceId);
+      emptyEl.style.display = 'none';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'dev-header';
+      const title = document.createElement('h2');
+      title.textContent = deviceId;
+      const badges = document.createElement('div');
+      badges.className = 'badges';
+      const badgeOnline = document.createElement('span');
+      badgeOnline.className = 'status-pill';
+      badgeOnline.textContent = '...';
+      const badgeMode = document.createElement('span');
+      badgeMode.className = 'status-pill';
+      badgeMode.textContent = '-';
+      badges.append(badgeMode, badgeOnline);
+      header.append(title, badges);
+
+      const box = document.createElement('div');
+      box.className = 'semaforo';
+      const lRojo = document.createElement('div');
+      lRojo.className = 'luz rojo';
+      const lAmar = document.createElement('div');
+      lAmar.className = 'luz amarillo';
+      const lVerde = document.createElement('div');
+      lVerde.className = 'luz verde';
+      box.append(lRojo, lAmar, lVerde);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      grid.append(
+        makeBtn('Siguiente (NEXT)', 'btn-primary btn-full', () => sendCmd(deviceId, 'NEXT')),
+        makeBtn('Rojo', 'btn-r', () => sendCmd(deviceId, 'SET:ROJO')),
+        makeBtn('Amarillo', 'btn-a', () => sendCmd(deviceId, 'SET:AMARILLO')),
+        makeBtn('Verde', 'btn-v', () => sendCmd(deviceId, 'SET:VERDE')),
+        makeBtn('Nocturno', 'btn-n', () => sendCmd(deviceId, 'SET:NOCTURNO')),
+        makeBtn('Auto ON', '', () => sendCmd(deviceId, 'AUTO:1')),
+        makeBtn('Auto OFF', '', () => sendCmd(deviceId, 'AUTO:0'))
+      );
+
+      const sliderBox = document.createElement('div');
+      sliderBox.className = 'slider-box';
+      const sliderHead = document.createElement('div');
+      sliderHead.className = 'slider-head';
+      const sLabel = document.createElement('span');
+      sLabel.textContent = 'Brillo PWM';
+      const sVal = document.createElement('strong');
+      sVal.textContent = '100%';
+      sliderHead.append(sLabel, sVal);
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = '100';
+      slider.value = '100';
+      slider.addEventListener('input', () => { sVal.textContent = slider.value + '%'; });
+      slider.addEventListener('change', () => sendCmd(deviceId, `BRILLO:${slider.value}`));
+      sliderBox.append(sliderHead, slider);
+
+      const resp = document.createElement('div');
+      resp.className = 'resp';
+
+      card.append(header, box, grid, sliderBox, resp);
+      devicesEl.appendChild(card);
+
+      const entry = { badgeOnline, badgeMode, lRojo, lAmar, lVerde, resp };
+      devices.set(deviceId, entry);
+      return entry;
+    }
+
+    function applyState(entry, raw) {
+      let data;
+      try { data = JSON.parse(raw); } catch { return; }
+      entry.lRojo.classList.toggle('on', data.estado === 'ROJO');
+      entry.lAmar.classList.toggle('on', data.estado === 'AMARILLO');
+      entry.lAmar.classList.toggle('blink', data.estado === 'NOCTURNO');
+      entry.lVerde.classList.toggle('on', data.estado === 'VERDE');
+      entry.badgeMode.textContent = data.modoAuto ? 'AUTO' : 'MANUAL';
+    }
+
+    function resetConnection(clearPassword) {
+      if (client) {
+        client.end(true);
+        client = null;
+      }
+      currentUser = '';
+      if (clearPassword) passInput.value = '';
+      devices.clear();
+      devicesEl.replaceChildren();
+      emptyEl.style.display = 'block';
+      emptyEl.textContent = 'Conectate para descubrir tus semáforos automáticamente.';
+      btnConnect.disabled = false;
+      btnDisconnect.disabled = true;
+    }
+
+    function disconnect() {
+      resetConnection(true);
+      setConnStatus('Desconectado', '');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const url = urlInput.value.trim();
+      const username = userInput.value.trim();
+      const password = passInput.value;
+      if (!url || !username || !password) return;
+
+      resetConnection(false);
+      localStorage.setItem(LS_URL, url);
+      localStorage.setItem(LS_USER, username);
+      currentUser = username;
+
+      btnConnect.disabled = true;
+      btnDisconnect.disabled = false;
+      setConnStatus('Conectando...', 'warn');
+
+      const clientId = 'web-' + Math.random().toString(16).slice(2, 10);
+      client = mqtt.connect(url, {
+        clientId,
+        username,
+        password,
+        reconnectPeriod: 3000,
+        connectTimeout: 8000,
+        clean: true
+      });
+
+      const base = `dispositivos/${username}/+/semaforo/`;
+      const re = new RegExp(`^dispositivos/${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/([^/]+)/semaforo/(estado|disponibilidad|respuesta)$`);
+
+      client.on('connect', () => {
+        setConnStatus('Conectado (WSS)', 'ok');
+        emptyEl.textContent = 'Esperando mensajes de tus dispositivos...';
+        client.subscribe([base + 'estado', base + 'disponibilidad', base + 'respuesta'], { qos: 1 });
+      });
+
+      client.on('reconnect', () => setConnStatus('Reconectando...', 'warn'));
+      client.on('error', (err) => {
+        const msg = err?.message || 'conexión';
+        const authError = /not authorized|bad username|bad user name|password/i.test(msg);
+        if (authError) {
+          resetConnection(false);
+        } else {
+          btnConnect.disabled = false;
+        }
+        setConnStatus('Error: ' + msg, 'err');
+      });
+      client.on('offline', () => setConnStatus('Sin conexión', 'warn'));
+
+      client.on('message', (topic, payload) => {
+        const m = re.exec(topic);
+        if (!m) return;
+        const [, deviceId, kind] = m;
+        const text = payload.toString();
+        const entry = getOrCreateCard(deviceId);
+
+        if (kind === 'estado') {
+          applyState(entry, text);
+        } else if (kind === 'disponibilidad') {
+          const on = text === 'online';
+          entry.badgeOnline.textContent = on ? 'online' : 'offline';
+          entry.badgeOnline.className = 'status-pill ' + (on ? 'ok' : 'err');
+        } else if (kind === 'respuesta') {
+          entry.resp.textContent = text;
+        }
+      });
+    });
+
+    btnDisconnect.addEventListener('click', disconnect);
+  </script>
+</body>
+</html>
