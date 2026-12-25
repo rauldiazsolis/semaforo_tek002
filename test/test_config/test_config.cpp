@@ -70,12 +70,28 @@ void test_config_mqtt_establecer_limpiar_y_validar(void) {
   TEST_ASSERT_EQUAL_STRING("", cfg.mqttClave);
 }
 
+void test_config_web_auth_establecer_y_limpiar(void) {
+  ConfigSemaforo cfg;
+  TEST_ASSERT_FALSE(cfg.tieneWebAuth());
+
+  cfg.establecerWebAuth("admin", "ClaveWeb123");
+  TEST_ASSERT_TRUE(cfg.tieneWebAuth());
+  TEST_ASSERT_EQUAL_STRING("admin", cfg.webUsuario);
+  TEST_ASSERT_EQUAL_STRING("ClaveWeb123", cfg.webClave);
+
+  cfg.limpiarWebAuth();
+  TEST_ASSERT_FALSE(cfg.tieneWebAuth());
+  TEST_ASSERT_EQUAL_STRING("", cfg.webUsuario);
+  TEST_ASSERT_EQUAL_STRING("", cfg.webClave);
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_config_valores_por_defecto);
   RUN_TEST(test_config_establecer_wifi_y_truncado_seguro);
   RUN_TEST(test_config_validacion_rechaza_tiempos_cero_o_estado_invalido);
   RUN_TEST(test_config_mqtt_establecer_limpiar_y_validar);
+  RUN_TEST(test_config_web_auth_establecer_y_limpiar);
   return UNITY_END();
 }
 

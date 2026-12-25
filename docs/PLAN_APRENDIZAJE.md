@@ -29,7 +29,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 11:** MQTT *Last Will & Testament* (LWT) `online`/`offline`
 - [x] **Sesión 12:** Descubrimiento y UX en Red Local (`mDNS` + `Captive Portal`)
 - [x] **Sesión 13:** Modo Nocturno (amarillo intermitente) y Brillo PWM (`ledc`)
-- [ ] **Sesión 14:** Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
+- [x] **Sesión 14:** Administración y Seguridad (MQTT en NVS, OTA y Auth Web)
 - [ ] **Sesión 15:** Web en Internet con transporte adaptable
 - [ ] **Sesión 16:** Integración con Home Assistant (`mosquitto.acl` + MQTT Discovery)
 
@@ -170,7 +170,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Credenciales MQTT en NVS (`ConfigSemaforo`):** Sacar host, puerto, usuario y clave de `mqtt_secreto.h` hacia NVS (sin fallback), configurar por Serial/BLE (`MQTT:...` / `MQTT:CLEAR`) con tests en `native` y validar reconexión en `nodemcu-32s`
 - [x] **Identidad única multi-dispositivo (`semaforo-<4 hex MAC>`):** Unificar `deviceId` derivado de los últimos 4 hex de la MAC para AP (`Semaforo-XXXX`), mDNS (`semaforo-xxxx.local`) y tópico MQTT (`dispositivos/<usuario>/<deviceId>/semaforo/...`) bajo el ACL `dispositivos/%u/#`
 - [x] **Actualizaciones OTA (*Over-The-Air*):** Aprovechar `min_spiffs.csv` para OTA local por WiFi (`ArduinoOTA` sobre `semaforo-xxxx.local:3232`) y validar arranque preservando NVS
-- [ ] **Autenticación en la Web Local:** Proteger `/api/comando` y `/api/config` (compatible con la mini web y SSE) y validar acceso autorizado / rechazo `401` en `nodemcu-32s`
+- [x] **Autenticación en la Web Local:** Proteger `/`, `/api/estado`, `/api/comando` y `/api/config` con HTTP Basic Auth en STA (credenciales en NVS vía `WEB:<user>,<pass>` / `WEB:CLEAR`, `MODO_AP` abierto para Captive Portal) y validar `200`/`401` en `nodemcu-32s`
 
 ---
 

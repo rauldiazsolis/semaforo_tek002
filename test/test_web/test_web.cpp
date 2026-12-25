@@ -91,6 +91,26 @@ void test_validar_config_web_rechaza_tiempos_invalidos_sin_mutar(void) {
   TEST_ASSERT_FALSE(cfg.tieneWifi());
 }
 
+void test_parsear_comando_web_auth(void) {
+  ComandoWebAuth ok = parsearComandoWebAuth("WEB:admin,Clave123");
+  TEST_ASSERT_TRUE(ok.valido);
+  TEST_ASSERT_FALSE(ok.limpiar);
+  TEST_ASSERT_EQUAL_STRING("admin", ok.usuario);
+  TEST_ASSERT_EQUAL_STRING("Clave123", ok.clave);
+
+  ComandoWebAuth clr = parsearComandoWebAuth("WEB:CLEAR");
+  TEST_ASSERT_TRUE(clr.valido);
+  TEST_ASSERT_TRUE(clr.limpiar);
+
+  TEST_ASSERT_FALSE(parsearComandoWebAuth(nullptr).valido);
+  TEST_ASSERT_FALSE(parsearComandoWebAuth("").valido);
+  TEST_ASSERT_FALSE(parsearComandoWebAuth("WEB:").valido);
+  TEST_ASSERT_FALSE(parsearComandoWebAuth("WEB:admin").valido);
+  TEST_ASSERT_FALSE(parsearComandoWebAuth("WEB:,Clave123").valido);
+  TEST_ASSERT_FALSE(parsearComandoWebAuth("WEB:admin,").valido);
+  TEST_ASSERT_FALSE(parsearComandoWebAuth("web:admin,Clave123").valido);
+}
+
 int runUnityTests(void) {
   UNITY_BEGIN();
   RUN_TEST(test_serializar_estado_json);
@@ -99,6 +119,7 @@ int runUnityTests(void) {
   RUN_TEST(test_validar_config_web_actualiza_tiempos_sin_tocar_wifi);
   RUN_TEST(test_validar_config_web_con_nuevo_wifi);
   RUN_TEST(test_validar_config_web_rechaza_tiempos_invalidos_sin_mutar);
+  RUN_TEST(test_parsear_comando_web_auth);
   return UNITY_END();
 }
 

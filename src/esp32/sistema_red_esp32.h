@@ -261,9 +261,48 @@ private:
     }
   }
 
+  void procesarComandoWebExterno() {
+    char buffer[112] = {0};
+    bool hayCmd = false;
+#if USAR_BLE
+    hayCmd = canalBle.leerComandoWeb(buffer, sizeof(buffer));
+#endif
+    if (!hayCmd) {
+      hayCmd = canalSerial.leerComandoWeb(buffer, sizeof(buffer));
+    }
+    if (!hayCmd) return;
+
+    ComandoWebAuth cmd = parsearComandoWebAuth(buffer);
+    if (!cmd.valido) {
+      Serial.println(
+          "Web: comando invalido. Use WEB:<usuario>,<clave> o WEB:CLEAR");
+      return;
+    }
+
+    ConfigSemaforo cfg;
+    almacenNvs.cargar(cfg);
+
+    if (cmd.limpiar) {
+      cfg.limpiarWebAuth();
+      almacenNvs.guardar(cfg);
+#if !USAR_HTTPS
+      servidorWeb.limpiarAuth();
+#endif
+      Serial.println("Web: autenticacion desactivada");
+    } else {
+      cfg.establecerWebAuth(cmd.usuario, cmd.clave);
+      almacenNvs.guardar(cfg);
+#if !USAR_HTTPS
+      servidorWeb.configurarAuth(cfg.webUsuario, cfg.webClave);
+#endif
+      Serial.print("Web: autenticacion configurada para usuario ");
+      Serial.println(cfg.webUsuario);
+    }
+  }
+
 public:
-  SistemaRedESP32(const char *nombreBle = "Semaforo-TEK002",
-                  const char *nombreAp = "Semaforo-Setup")
+  SistemaRedESP32(const char *nombreBle = "Semaforo",
+                  const char *nombreAp = "Semaforo")
       :
 #if USAR_BLE
         canalBle(nombreBle),
@@ -279,6 +318,9 @@ public:
       std::strncpy(nombreApBuf, nombreAp, sizeof(nombreApBuf) - 1);
       nombreApBuf[sizeof(nombreApBuf) - 1] = '\0';
     }
+#if !USAR_BLE
+    (void)nombreBle;
+#endif
   }
 
   ICanalComandos &canal() { return canalMux; }
@@ -287,6 +329,7 @@ public:
   void iniciar(AppCoordinador &app, ICanalComandos *canalBoton = nullptr) {
     inicializarIdentidad();
 #if USAR_BLE
+    canalBle.establecerNombre(nombreApBuf);
     canalBle.iniciar();
 #endif
     canalSerial.notificarMensaje(TEXTO_BIENVENIDA_CANAL);
@@ -306,6 +349,16 @@ public:
       clienteMqtt.configurar(cfg.mqttHost, cfg.mqttPuerto, cfg.mqttUsuario,
                              cfg.mqttClave);
     }
+#if !USAR_HTTPS
+    if (cfg.tieneWebAuth()) {
+      servidorWeb.configurarAuth(cfg.webUsuario, cfg.webClave);
+      Serial.print("Web: autenticacion activa para usuario ");
+      Serial.println(cfg.webUsuario);
+    } else {
+      Serial.println(
+          "Web: sin autenticacion. Envie WEB:<usuario>,<clave> para protegerla");
+    }
+#endif
     wifiGestor.iniciar(cfg.ssid, cfg.password);
     imprimirEstadoWifi(wifiGestor.obtenerEstado());
 
@@ -327,6 +380,7 @@ public:
     servidorWeb.tick();
     procesarComandoWifiExterno();
     procesarComandoMqttExterno();
+    procesarComandoWebExterno();
 
     if (huboLongClick) {
       wifiGestor.alternarModoAP();

@@ -118,3 +118,44 @@ inline bool validarYAplicarConfigWeb(const char *rojoStr,
   return true;
 }
 
+struct ComandoWebAuth {
+  bool valido = false;
+  bool limpiar = false;
+  char usuario[33] = {0};
+  char clave[65] = {0};
+};
+
+// Formatos soportados:
+// - "WEB:CLEAR"
+// - "WEB:<usuario>,<clave>"
+inline ComandoWebAuth parsearComandoWebAuth(const char *texto) {
+  ComandoWebAuth cmd;
+  if (texto == nullptr) return cmd;
+
+  if (std::strcmp(texto, "WEB:CLEAR") == 0) {
+    cmd.valido = true;
+    cmd.limpiar = true;
+    return cmd;
+  }
+
+  if (std::strncmp(texto, "WEB:", 4) != 0) return cmd;
+
+  const char *arg = texto + 4;
+  const char *coma = std::strchr(arg, ',');
+  if (coma == nullptr) return cmd;
+
+  std::size_t lenUser = static_cast<std::size_t>(coma - arg);
+  const char *inicioClave = coma + 1;
+  std::size_t lenClave = std::strlen(inicioClave);
+
+  if (lenUser == 0 || lenUser >= sizeof(cmd.usuario)) return cmd;
+  if (lenClave == 0 || lenClave >= sizeof(cmd.clave)) return cmd;
+
+  std::memcpy(cmd.usuario, arg, lenUser);
+  cmd.usuario[lenUser] = '\0';
+  std::memcpy(cmd.clave, inicioClave, lenClave);
+  cmd.clave[lenClave] = '\0';
+  cmd.valido = true;
+  return cmd;
+}
+

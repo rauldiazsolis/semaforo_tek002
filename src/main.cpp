@@ -9,7 +9,7 @@
 
 HardwareESP32 hardware(PIN_ROJO, PIN_AMARILLO, PIN_VERDE, PIN_BOTON);
 CanalBoton canalBoton(hardware, 25, 300, 3000);
-SistemaRedESP32 red("Semaforo-TEK002", "Semaforo-Setup");
+SistemaRedESP32 red;
 SemaforoLogica semaforo;
 SemaforoControlador controlador(hardware, semaforo);
 AppCoordinador app(controlador, &red.canal(), &red.almacen());

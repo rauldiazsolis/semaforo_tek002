@@ -11,6 +11,8 @@ struct ConfigSemaforo {
   uint16_t mqttPuerto = 8883;
   char mqttUsuario[33] = {0};
   char mqttClave[65] = {0};
+  char webUsuario[33] = {0};
+  char webClave[65] = {0};
   unsigned long tiempoRojoMs = 1500;
   unsigned long tiempoAmarilloMs = 1000;
   unsigned long tiempoVerdeMs = 1500;
@@ -20,6 +22,9 @@ struct ConfigSemaforo {
   bool tieneWifi() const { return ssid[0] != '\0'; }
   bool tieneMqtt() const {
     return mqttHost[0] != '\0' && mqttUsuario[0] != '\0' && mqttPuerto > 0;
+  }
+  bool tieneWebAuth() const {
+    return webUsuario[0] != '\0' && webClave[0] != '\0';
   }
 
   bool esValida() const {
@@ -61,6 +66,26 @@ struct ConfigSemaforo {
     mqttPuerto = 8883;
     mqttUsuario[0] = '\0';
     mqttClave[0] = '\0';
+  }
+
+  void establecerWebAuth(const char *usuario, const char *clave) {
+    if (usuario == nullptr) {
+      webUsuario[0] = '\0';
+    } else {
+      std::strncpy(webUsuario, usuario, sizeof(webUsuario) - 1);
+      webUsuario[sizeof(webUsuario) - 1] = '\0';
+    }
+    if (clave == nullptr) {
+      webClave[0] = '\0';
+    } else {
+      std::strncpy(webClave, clave, sizeof(webClave) - 1);
+      webClave[sizeof(webClave) - 1] = '\0';
+    }
+  }
+
+  void limpiarWebAuth() {
+    webUsuario[0] = '\0';
+    webClave[0] = '\0';
   }
 
   void establecerWifi(const char *nuevoSsid, const char *nuevaPass) {

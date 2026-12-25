@@ -15,6 +15,8 @@ private:
   bool hayComandoWifi = false;
   char comandoMqttPendiente[184] = {0};
   bool hayComandoMqtt = false;
+  char comandoWebPendiente[112] = {0};
+  bool hayComandoWeb = false;
 
   bool modoAutoConocido = false;
   bool estadoInicialNotificado = false;
@@ -54,6 +56,14 @@ public:
           continue;
         }
 
+        if (std::strncmp(lineaBuffer, "WEB:", 4) == 0) {
+          std::strncpy(comandoWebPendiente, lineaBuffer,
+                       sizeof(comandoWebPendiente) - 1);
+          comandoWebPendiente[sizeof(comandoWebPendiente) - 1] = '\0';
+          hayComandoWeb = true;
+          continue;
+        }
+
         std::strncpy(buffer, lineaBuffer, maxLen - 1);
         buffer[maxLen - 1] = '\0';
         return true;
@@ -86,6 +96,14 @@ public:
     std::strncpy(buffer, comandoMqttPendiente, maxLen - 1);
     buffer[maxLen - 1] = '\0';
     hayComandoMqtt = false;
+    return true;
+  }
+
+  bool leerComandoWeb(char *buffer, std::size_t maxLen) {
+    if (!hayComandoWeb || buffer == nullptr || maxLen == 0) return false;
+    std::strncpy(buffer, comandoWebPendiente, maxLen - 1);
+    buffer[maxLen - 1] = '\0';
+    hayComandoWeb = false;
     return true;
   }
 
