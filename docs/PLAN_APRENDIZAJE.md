@@ -198,6 +198,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 
 - [ ] **Estrategia NVS (`dirty` diferido + namespaces):** Guardar de inmediato credenciales (`WIFI:`, `MQTT:`, `WEB:`), diferir con debounce (~2–5 s) cambios frecuentes (estado/brillo) para cuidar la flash y separar namespaces (red vs semáforo)
 - [ ] **Hardware Watchdog (WDT) + tests `native` MQTT:** Agregar *watchdog* para operación 24/7 y extraer el armado restante de tópicos/payloads MQTT a C++ puro testeable en PC
+- [ ] **Reconexión limpia MQTT tras caída de WiFi:** Loguear `MaxAllocHeap` y código de error en `MQTT_EVENT_ERROR`, y evaluar `destruirCliente()` en `detenerCliente()` (evitar reutilizar handle TLS atascado tras `stop()` → `start()`)
 - [ ] **Keepalive MQTT configurable:** Hacer que `cfg.session.keepalive` (hoy `15 s` fijo) dependa del entorno (`platformio.ini`) o de NVS
 - [ ] **Cache de tiempos en SSE:** Evitar que `enviarEventoSse()` en `servidor_http.h` lea NVS (`almacen.cargar(cfg)`) en cada cambio de estado
 
