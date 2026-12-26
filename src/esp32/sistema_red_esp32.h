@@ -314,6 +314,82 @@ private:
     }
   }
 
+  void procesarComandoStatusSerial() {
+    if (!canalSerial.leerComandoStatus()) return;
+    ConfigSemaforo cfg;
+    almacenNvs.cargar(cfg);
+
+    Serial.print("Dispositivo: ");
+    Serial.print(deviceId);
+    Serial.print(" | AP: ");
+    Serial.print(nombreApBuf);
+    Serial.print(" | mDNS: http://");
+    Serial.print(deviceId);
+    Serial.println(".local/");
+
+    Serial.print("Semaforo: ");
+    switch (cfg.estado) {
+    case EstadoSemaforo::ROJO:
+      Serial.print("ROJO");
+      break;
+    case EstadoSemaforo::AMARILLO:
+      Serial.print("AMARILLO");
+      break;
+    case EstadoSemaforo::VERDE:
+      Serial.print("VERDE");
+      break;
+    case EstadoSemaforo::NOCTURNO:
+      Serial.print("NOCTURNO");
+      break;
+    }
+    Serial.println(cfg.modoAuto ? " (AUTO)" : " (MANUAL)");
+
+    EstadoWifi estWifi = wifiGestor.obtenerEstado();
+    Serial.print("WiFi: ");
+    switch (estWifi) {
+    case EstadoWifi::CONECTADO_STA:
+      Serial.print("CONECTADO_STA ");
+      Serial.print(WiFi.localIP());
+      break;
+    case EstadoWifi::CONECTANDO_STA:
+      Serial.print("CONECTANDO_STA");
+      break;
+    case EstadoWifi::MODO_AP:
+      Serial.print("MODO_AP ");
+      Serial.print(WiFi.softAPIP());
+      break;
+    case EstadoWifi::INACTIVO:
+      Serial.print("INACTIVO");
+      break;
+    }
+    if (cfg.tieneWifi()) {
+      Serial.print(" | SSID: ");
+      Serial.print(cfg.ssid);
+    }
+    Serial.println();
+
+    Serial.print("MQTT: ");
+    if (!cfg.tieneMqtt()) {
+      Serial.println("sin configurar");
+    } else {
+      Serial.print(clienteMqtt.estaConectado() ? "conectado (" : "desconectado (");
+      Serial.print(cfg.mqttUsuario);
+      Serial.print("@");
+      Serial.print(cfg.mqttHost);
+      Serial.print(":");
+      Serial.print(cfg.mqttPuerto);
+      Serial.println(")");
+    }
+
+    Serial.print("Web: ");
+    Serial.print(cfg.tieneWebAuth() ? "auth activa" : "sin auth");
+    Serial.print(" | Heap: ");
+    Serial.print(ESP.getFreeHeap());
+    Serial.print(" B | MaxAlloc: ");
+    Serial.print(ESP.getMaxAllocHeap());
+    Serial.println(" B");
+  }
+
 public:
   SistemaRedESP32(const char *nombreBle = "Semaforo",
                   const char *nombreAp = "Semaforo")
@@ -392,8 +468,9 @@ public:
     procesarComandoWifiExterno();
     procesarComandoMqttExterno();
     procesarComandoWebExterno();
+    procesarComandoStatusSerial();
 
-    if (huboLongClick) {
+    if (huboLongClick || canalSerial.leerComandoAp()) {
       wifiGestor.alternarModoAP();
       EstadoWifi estado = wifiGestor.obtenerEstado();
       imprimirEstadoWifi(estado);

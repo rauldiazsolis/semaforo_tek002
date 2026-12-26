@@ -17,6 +17,8 @@ private:
   bool hayComandoMqtt = false;
   char comandoWebPendiente[112] = {0};
   bool hayComandoWeb = false;
+  bool hayComandoStatus = false;
+  bool hayComandoAp = false;
 
   bool modoAutoConocido = false;
   bool estadoInicialNotificado = false;
@@ -53,6 +55,16 @@ public:
                        sizeof(comandoMqttPendiente) - 1);
           comandoMqttPendiente[sizeof(comandoMqttPendiente) - 1] = '\0';
           hayComandoMqtt = true;
+          continue;
+        }
+
+        if (std::strcmp(lineaBuffer, "STATUS") == 0) {
+          hayComandoStatus = true;
+          continue;
+        }
+
+        if (std::strcmp(lineaBuffer, "AP") == 0) {
+          hayComandoAp = true;
           continue;
         }
 
@@ -104,6 +116,18 @@ public:
     std::strncpy(buffer, comandoWebPendiente, maxLen - 1);
     buffer[maxLen - 1] = '\0';
     hayComandoWeb = false;
+    return true;
+  }
+
+  bool leerComandoStatus() {
+    if (!hayComandoStatus) return false;
+    hayComandoStatus = false;
+    return true;
+  }
+
+  bool leerComandoAp() {
+    if (!hayComandoAp) return false;
+    hayComandoAp = false;
     return true;
   }
 

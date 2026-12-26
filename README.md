@@ -83,11 +83,12 @@ Los comandos sensibles (credenciales de red y actualización de firmware) **no**
 | `TIEMPOS:<r>,<a>,<v>` | — | ✅ | ✅ | ✅ (`/api/config`) | ✅ |
 | `BRILLO:<0..100>` | — | ✅ | ✅ | — | ✅ |
 | `HELP` / `?` | — | ✅ | ✅ | — | ✅ |
-| Alternar modo AP (`Semaforo-XXXX`) | Long click | — | — | — | — |
+| Alternar modo AP (`Semaforo-XXXX`) | Long click | ✅ (`AP`) | — | — | — |
 | `WIFI:<ssid>,<pass>` | — | ✅ | ✅ | ✅ (`/api/config`) | ❌ |
 | `MQTT:<host>,<p>,<u>,<k>` / `MQTT:CLEAR` | — | ✅ | ✅ | ❌ | ❌ |
 | `WEB:<user>,<pass>` / `WEB:CLEAR` | — | ✅ | ✅ | ❌ | ❌ |
 | Actualización OTA (`ArduinoOTA :3232`) | — | — | — | ❌ (solo LAN) | ❌ |
+| `STATUS` (diagnóstico sin claves) | — | ✅ | — | — | — |
 
 > \* BLE está desactivado por defecto en ambas variantes (`-DUSAR_BLE=0`) para reservar heap contiguo suficiente para el handshake TLS de MQTT.
 > La Web local (`/`, `/api/estado`, `/api/comando` y `/api/config`) usa HTTP Basic Auth en modo STA cuando se configura `WEB:<user>,<pass>` en NVS (`MODO_AP` y SSE `:81` quedan abiertos para compatibilidad con Captive Portal y `EventSource`).

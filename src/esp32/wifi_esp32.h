@@ -9,6 +9,11 @@ public:
   void iniciarSTA(const char *ssid, const char *password) override {
     WiFi.mode(WIFI_STA);
     WiFi.setSleep(false);
+    WiFi.setAutoReconnect(false);
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
+    WiFi.disconnect(false);
     WiFi.begin(ssid, password);
   }
 

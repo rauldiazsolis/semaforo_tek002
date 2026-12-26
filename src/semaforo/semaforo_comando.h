@@ -35,6 +35,7 @@ inline constexpr const char *TEXTO_AYUDA_COMANDOS =
     "  WIFI:<ssid>,<pass> - Configura WiFi\n"
     "  MQTT:<host>,<p>,<u>,<k>|CLEAR - Configura MQTT\n"
     "  WEB:<user>,<pass>|CLEAR - Auth Web local\n"
+    "  STATUS|AP - Diagnostico / modo AP (Serial)\n"
     "  HELP|? - Ayuda";
 
 inline constexpr const char *TEXTO_ERROR_COMANDO =
