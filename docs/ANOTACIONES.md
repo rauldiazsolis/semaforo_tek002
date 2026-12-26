@@ -7,6 +7,7 @@ Lista de dudas, observaciones e ideas que surgen durante el aprendizaje para pro
 ## Pendientes de `esp32-c3-supermini` / BLE (fuera de alcance hasta tener la placa)
 - [ ] **Convivencia BLE + TLS en `nodemcu-32s` vs `esp32-c3-supermini`:** En `nodemcu-32s` Bluedroid fragmenta el heap impidiendo el handshake TLS (~38 KB contiguos); evaluar encender BLE solo bajo demanda / en modo setup o validar convivencia simultánea con NimBLE en `esp32-c3-supermini`.
 - [ ] **Bug menor en `canal_ble.h` (`NOCTURNO`):** Agregar `case EstadoSemaforo::NOCTURNO: return "NOCTURNO";` en `nombreCortoEstado()` (hoy reportaría `"DESCONOCIDO"` por BLE).
+- [ ] **Comando `ESTADO` y reenvío al conectar Serial (`USB-CDC`):** En `esp32-c3-supermini` el arranque ocurre antes de abrir el Monitor Serie y se pierden las líneas iniciales; evaluar comando `ESTADO`/`STATUS` y reenviar estado/ayuda al detectar conexión/reconexión (`if (Serial)`).
 
 ---
 

@@ -58,6 +58,7 @@ private:
   bool mdnsIniciado = false;
   bool dnsIniciado = false;
   bool otaIniciado = false;
+  bool webIniciado = false;
 
   const char *obtenerHostnameMdns() const { return deviceId; }
 
@@ -166,6 +167,17 @@ private:
     }
   }
 
+  void asegurarServidorWeb(EstadoWifi estado) {
+    if (webIniciado || estado == EstadoWifi::INACTIVO) return;
+    servidorWeb.iniciar();
+    webIniciado = true;
+#if USAR_HTTPS
+    Serial.println("HTTPS: servidor iniciado en puerto 443");
+#else
+    Serial.println("HTTP: servidor iniciado en puerto 80");
+#endif
+  }
+
   void imprimirEstadoWifi(EstadoWifi estado) {
     switch (estado) {
     case EstadoWifi::CONECTANDO_STA:
@@ -213,7 +225,9 @@ private:
     Serial.print("WiFi: nuevas credenciales guardadas para ");
     Serial.println(cfg.ssid);
     wifiGestor.iniciar(cfg.ssid, cfg.password);
-    imprimirEstadoWifi(wifiGestor.obtenerEstado());
+    EstadoWifi estado = wifiGestor.obtenerEstado();
+    imprimirEstadoWifi(estado);
+    asegurarServidorWeb(estado);
   }
 
   void procesarComandoMqttExterno() {
@@ -360,14 +374,9 @@ public:
     }
 #endif
     wifiGestor.iniciar(cfg.ssid, cfg.password);
-    imprimirEstadoWifi(wifiGestor.obtenerEstado());
-
-    servidorWeb.iniciar();
-#if USAR_HTTPS
-    Serial.println("HTTPS: servidor iniciado en puerto 443");
-#else
-    Serial.println("HTTP: servidor iniciado en puerto 80");
-#endif
+    EstadoWifi estadoInicial = wifiGestor.obtenerEstado();
+    imprimirEstadoWifi(estadoInicial);
+    asegurarServidorWeb(estadoInicial);
   }
 
   void tick(bool huboLongClick) {
@@ -377,7 +386,9 @@ public:
     if (dnsIniciado) {
       dnsServer.processNextRequest();
     }
-    servidorWeb.tick();
+    if (webIniciado) {
+      servidorWeb.tick();
+    }
     procesarComandoWifiExterno();
     procesarComandoMqttExterno();
     procesarComandoWebExterno();
@@ -386,6 +397,7 @@ public:
       wifiGestor.alternarModoAP();
       EstadoWifi estado = wifiGestor.obtenerEstado();
       imprimirEstadoWifi(estado);
+      asegurarServidorWeb(estado);
       actualizarMdns(estado);
       actualizarDnsCaptive(estado);
       actualizarOta(estado);
@@ -395,6 +407,7 @@ public:
     if (cambioWifi) {
       EstadoWifi estado = wifiGestor.obtenerEstado();
       imprimirEstadoWifi(estado);
+      asegurarServidorWeb(estado);
       actualizarMdns(estado);
       actualizarDnsCaptive(estado);
       actualizarOta(estado);

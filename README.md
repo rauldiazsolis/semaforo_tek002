@@ -89,7 +89,7 @@ Los comandos sensibles (credenciales de red y actualización de firmware) **no**
 | `WEB:<user>,<pass>` / `WEB:CLEAR` | — | ✅ | ✅ | ❌ | ❌ |
 | Actualización OTA (`ArduinoOTA :3232`) | — | — | — | ❌ (solo LAN) | ❌ |
 
-> \* En `nodemcu-32s` BLE está desactivado por defecto (`-DUSAR_BLE=0`) para reservar heap contiguo para TLS; en `esp32-c3-supermini` queda habilitado (`-DUSAR_BLE=1`).
+> \* BLE está desactivado por defecto en ambas variantes (`-DUSAR_BLE=0`) para reservar heap contiguo suficiente para el handshake TLS de MQTT.
 > La Web local (`/`, `/api/estado`, `/api/comando` y `/api/config`) usa HTTP Basic Auth en modo STA cuando se configura `WEB:<user>,<pass>` en NVS (`MODO_AP` y SSE `:81` quedan abiertos para compatibilidad con Captive Portal y `EventSource`).
 
 ## Seguimiento
