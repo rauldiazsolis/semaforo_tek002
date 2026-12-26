@@ -21,7 +21,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] **Sesión 3:** Tests de Integración con `HardwareMock`
 - [x] **Sesión 4:** Tests E2E con Wokwi (`test_circuito.yaml`)
 - [x] **Sesión 5:** Hardware Real y Reglas de Trabajo para la IA
-- [ ] **Sesión 6:** Variante Multi-Placa (`ESP32-C3 SuperMini`)
+- [x] **Sesión 6:** Variante Multi-Placa (`ESP32-C3 SuperMini`)
 - [x] **Sesión 7:** Dominio por Comandos y Bluetooth Low Energy (BLE)
 - [x] **Sesión 8:** WiFi No Bloqueante (STA/AP) y Persistencia NVS (`Preferences`)
 - [x] **Sesión 9:** Web Server Local (API REST, Mini Web y HTTPS Autofirmado)
@@ -99,7 +99,7 @@ Este documento registra el plan de aprendizaje y el avance paso a paso del proye
 - [x] Configurar `.clangd` / `compile_commands.json` para resolver `pines.h`
 - [x] Crear `test/e2e/test_circuito_c3.yaml` y validar ambas variantes en `wokwi-cli`
 - [x] Verificar compilación de ambos entornos (`pio run -e nodemcu-32s` y `pio run -e esp32-c3-supermini`) y `pio test -e native`
-- [ ] Validar en placa física ESP32-C3 SuperMini (`pio run -e esp32-c3-supermini -t upload`)
+- [x] Validar en placa física ESP32-C3 SuperMini (`pio run -e esp32-c3-supermini -t upload`) — validado con 2 placas (`semaforo-8040` y `semaforo-2b78`) junto a `nodemcu-32s` (`semaforo-4774`)
 
 ---
 
